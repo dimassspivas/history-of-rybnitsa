@@ -68,6 +68,92 @@
         @keyframes dashMove {
             to { stroke-dashoffset: -24; }
         }
+        /* ===== Кнопки-капсулы (фильтры и маршруты) ===== */
+        .chip {
+            --chip-c: #8B2635;
+            --chip-grad: linear-gradient(135deg, #B23A4D 0%, #8B2635 55%, #6A1B28 100%);
+            --chip-glow: rgba(139, 38, 53, .45);
+            position: relative; isolation: isolate; overflow: hidden;
+            display: inline-flex; align-items: center; gap: .5rem;
+            padding: .5rem .95rem; border-radius: 999px;
+            font-size: .8rem; font-weight: 600; line-height: 1.2; letter-spacing: .005em;
+            color: #4A443C; background: #FFFFFF;
+            border: 1px solid #E6DED0;
+            box-shadow: 0 1px 2px rgba(30, 36, 43, .05);
+            cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+            transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s ease,
+                        border-color .3s ease, color .3s ease, background-color .3s ease;
+        }
+        .chip--bronze   { --chip-c: #9A7428; --chip-grad: linear-gradient(135deg, #D9AE58 0%, #B58938 55%, #8E6A26 100%); --chip-glow: rgba(181, 137, 56, .5); }
+        .chip--graphite { --chip-c: #1E242B; --chip-grad: linear-gradient(135deg, #3A434E 0%, #1E242B 60%, #12161A 100%); --chip-glow: rgba(30, 36, 43, .4); }
+        /* градиентная заливка активного состояния */
+        .chip::before {
+            content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+            background: var(--chip-grad);
+            opacity: 0; transform: scale(.55);
+            transition: opacity .35s ease, transform .5s cubic-bezier(.2, .8, .2, 1);
+        }
+        /* блик при наведении */
+        .chip::after {
+            content: ''; position: absolute; top: 0; bottom: 0; left: -75%; width: 50%; z-index: 0;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+            transform: skewX(-20deg); pointer-events: none;
+            transition: left .7s ease;
+        }
+        .chip > * { position: relative; z-index: 1; }
+        .chip:hover {
+            transform: translateY(-2px);
+            color: var(--chip-c); border-color: var(--chip-c);
+            box-shadow: 0 10px 22px -12px var(--chip-glow), 0 2px 4px rgba(30, 36, 43, .05);
+        }
+        .chip:hover::after { left: 135%; }
+        .chip:active { transform: translateY(0) scale(.96); transition-duration: .12s; }
+        .chip:focus-visible { outline: 2px solid var(--chip-c); outline-offset: 3px; }
+        .chip.is-active {
+            color: #FFFFFF; border-color: transparent;
+            box-shadow: 0 10px 24px -10px var(--chip-glow), inset 0 1px 0 rgba(255, 255, 255, .25);
+        }
+        .chip.is-active::before { opacity: 1; transform: scale(1); }
+        .chip.is-active:hover { color: #FFFFFF; }
+        .chip.chip-pop { animation: chipPop .45s cubic-bezier(.2, .8, .2, 1); }
+        @keyframes chipPop {
+            0% { transform: scale(.94); }
+            55% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        /* точка-индикатор */
+        .chip-dot {
+            width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0;
+            background: currentColor; opacity: .28;
+            transition: transform .4s cubic-bezier(.2, .8, .2, 1), opacity .3s ease, box-shadow .3s ease;
+        }
+        .chip:hover .chip-dot { opacity: .7; }
+        .chip.is-active .chip-dot { opacity: 1; transform: scale(1.15); box-shadow: 0 0 0 3px rgba(255, 255, 255, .28); }
+        /* счётчик объектов */
+        .chip-count {
+            min-width: 1.4rem; padding: .1rem .42rem; border-radius: 999px;
+            font-size: .68rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
+            background: #F3EEE4; color: #7A7064;
+            transition: background-color .3s ease, color .3s ease, transform .3s ease;
+        }
+        .chip-count:empty { display: none; }
+        .chip.is-active .chip-count { background: rgba(255, 255, 255, .22); color: #FFFFFF; }
+        .chip.is-empty:not(.is-active) { opacity: .5; }
+        .chip.is-empty:not(.is-active):hover { opacity: .8; }
+        /* волна от нажатия */
+        .chip-ripple {
+            position: absolute; z-index: 0; border-radius: 50%; pointer-events: none;
+            background: currentColor; opacity: .22; transform: scale(0);
+            animation: chipRipple .6s ease-out forwards;
+        }
+        .chip.is-active .chip-ripple { background: #FFFFFF; opacity: .35; }
+        @keyframes chipRipple { to { transform: scale(2.6); opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) {
+            .chip, .chip::before, .chip::after, .chip-dot { transition: none; }
+            .chip.chip-pop, .chip-ripple { animation: none; }
+            .chip:hover { transform: none; }
+        }
+
         .map-node { transition: opacity .25s ease; outline: none; }
         .map-node.is-dim { opacity: .3; }
         .map-node:hover circle:first-child, .map-node:focus-visible circle:first-child { fill-opacity: .4; }
@@ -188,25 +274,25 @@
                 <!-- Фильтр 1: Хронологический период -->
                 <div class="space-y-1.5">
                     <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Хронологический период:</div>
-                    <div class="flex flex-wrap gap-1.5" id="eraFilters">
-                        <button data-era="all" onclick="setEraFilter('all')" class="era-btn active px-3 py-1.5 rounded-lg text-xs font-medium bg-terracotta text-white transition">Все эпохи</button>
-                        <button data-era="Древнейший период" onclick="setEraFilter('Древнейший период')" class="era-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Древнейший период</button>
-                        <button data-era="Российская империя" onclick="setEraFilter('Российская империя')" class="era-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Российская империя (XIX – нач. XX вв.)</button>
-                        <button data-era="Советский период" onclick="setEraFilter('Советский период')" class="era-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Советский период (1917–1990)</button>
-                        <button data-era="Современный период" onclick="setEraFilter('Современный период')" class="era-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Современный период (с 1991 г.)</button>
+                    <div class="flex flex-wrap gap-2" id="eraFilters">
+                        <button type="button" data-era="all" onclick="setEraFilter('all')" class="era-btn chip chip--terracotta is-active"><span class="chip-dot"></span><span class="chip-label">Все эпохи</span><span class="chip-count"></span></button>
+                        <button type="button" data-era="Древнейший период" onclick="setEraFilter('Древнейший период')" class="era-btn chip chip--terracotta"><span class="chip-dot"></span><span class="chip-label">Древнейший период</span><span class="chip-count"></span></button>
+                        <button type="button" data-era="Российская империя" onclick="setEraFilter('Российская империя')" class="era-btn chip chip--terracotta"><span class="chip-dot"></span><span class="chip-label">Российская империя (XIX – нач. XX вв.)</span><span class="chip-count"></span></button>
+                        <button type="button" data-era="Советский период" onclick="setEraFilter('Советский период')" class="era-btn chip chip--terracotta"><span class="chip-dot"></span><span class="chip-label">Советский период (1917–1990)</span><span class="chip-count"></span></button>
+                        <button type="button" data-era="Современный период" onclick="setEraFilter('Современный период')" class="era-btn chip chip--terracotta"><span class="chip-dot"></span><span class="chip-label">Современный период (с 1991 г.)</span><span class="chip-count"></span></button>
                     </div>
                 </div>
 
                 <!-- Фильтр 2: Тематическая группа -->
                 <div class="space-y-1.5">
                     <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Тематическая группа:</div>
-                    <div class="flex flex-wrap gap-1.5" id="themeFilters">
-                        <button data-theme="all" onclick="setThemeFilter('all')" class="theme-btn active px-3 py-1.5 rounded-lg text-xs font-medium bg-bronze text-white transition">Все темы</button>
-                        <button data-theme="Археология" onclick="setThemeFilter('Археология')" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Археология</button>
-                        <button data-theme="Военно-исторические" onclick="setThemeFilter('Военно-исторические')" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Военно-исторические</button>
-                        <button data-theme="Архитектура и храмы" onclick="setThemeFilter('Архитектура и храмы')" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Архитектура и храмы</button>
-                        <button data-theme="Выдающиеся личности" onclick="setThemeFilter('Выдающиеся личности')" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Выдающиеся личности</button>
-                        <button data-theme="Трудовая слава" onclick="setThemeFilter('Трудовая слава')" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Трудовая слава</button>
+                    <div class="flex flex-wrap gap-2" id="themeFilters">
+                        <button type="button" data-theme="all" onclick="setThemeFilter('all')" class="theme-btn chip chip--bronze is-active"><span class="chip-dot"></span><span class="chip-label">Все темы</span><span class="chip-count"></span></button>
+                        <button type="button" data-theme="Археология" onclick="setThemeFilter('Археология')" class="theme-btn chip chip--bronze"><span class="chip-dot"></span><span class="chip-label">Археология</span><span class="chip-count"></span></button>
+                        <button type="button" data-theme="Военно-исторические" onclick="setThemeFilter('Военно-исторические')" class="theme-btn chip chip--bronze"><span class="chip-dot"></span><span class="chip-label">Военно-исторические</span><span class="chip-count"></span></button>
+                        <button type="button" data-theme="Архитектура и храмы" onclick="setThemeFilter('Архитектура и храмы')" class="theme-btn chip chip--bronze"><span class="chip-dot"></span><span class="chip-label">Архитектура и храмы</span><span class="chip-count"></span></button>
+                        <button type="button" data-theme="Выдающиеся личности" onclick="setThemeFilter('Выдающиеся личности')" class="theme-btn chip chip--bronze"><span class="chip-dot"></span><span class="chip-label">Выдающиеся личности</span><span class="chip-count"></span></button>
+                        <button type="button" data-theme="Трудовая слава" onclick="setThemeFilter('Трудовая слава')" class="theme-btn chip chip--bronze"><span class="chip-dot"></span><span class="chip-label">Трудовая слава</span><span class="chip-count"></span></button>
                     </div>
                 </div>
             </div>
@@ -241,18 +327,10 @@
                     </div>
                     <!-- Кнопки выбора маршрута -->
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="selectRoute('all')" id="route-btn-all" class="route-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-graphite text-white transition">
-                            Все точки района
-                        </button>
-                        <button onclick="selectRoute('center')" id="route-btn-center" class="route-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">
-                            1. Исторический центр Рыбницы
-                        </button>
-                        <button onclick="selectRoute('victory')" id="route-btn-victory" class="route-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">
-                            2. Память Великой Победы
-                        </button>
-                        <button onclick="selectRoute('north')" id="route-btn-north" class="route-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">
-                            3. Строенцы — Выхватинцы
-                        </button>
+                        <button type="button" onclick="selectRoute('all')" id="route-btn-all" class="route-btn chip chip--graphite is-active"><span class="chip-dot"></span><span class="chip-label">Все точки района</span></button>
+                        <button type="button" onclick="selectRoute('center')" id="route-btn-center" class="route-btn chip chip--terracotta"><span class="chip-dot"></span><span class="chip-label">1. Исторический центр Рыбницы</span></button>
+                        <button type="button" onclick="selectRoute('victory')" id="route-btn-victory" class="route-btn chip chip--terracotta"><span class="chip-dot"></span><span class="chip-label">2. Память Великой Победы</span></button>
+                        <button type="button" onclick="selectRoute('north')" id="route-btn-north" class="route-btn chip chip--terracotta"><span class="chip-dot"></span><span class="chip-label">3. Строенцы — Выхватинцы</span></button>
                     </div>
                 </div>
 
@@ -264,6 +342,9 @@
                             <span>р. Днестр (Левобережье)</span>
                         </div>
                         
+                        <button id="mapZoomOutBtn" onclick="showWholeDistrict()" class="hidden absolute z-10 top-12 right-6 px-3 py-1.5 rounded-lg bg-white/95 border border-stone-300 shadow-sm text-xs font-semibold text-graphite hover:text-terracotta transition">
+                            ⤢ Весь район
+                        </button>
                         <svg id="districtMapSvg" viewBox="0 0 600 500" class="w-full h-auto rounded-xl bg-[#FAF7F0] border border-stone-200 shadow-inner">
                             <!-- Сетка координат -->
                             <defs>
@@ -356,8 +437,14 @@
                                 <text x="458" y="152" font-size="10" fill="#6E655A">Памятник Ф. А. Антосяку</text>
                             </g>
 
+                            <!-- Выноска с названием объекта (показывается при приближении) -->
+                            <g id="mapCallout" class="hidden" pointer-events="none">
+                                <rect id="mapCalloutBox" rx="5" fill="#1E242B" fill-opacity="0.92"/>
+                                <text id="mapCalloutText" font-size="9" font-weight="600" fill="#FFFFFF"></text>
+                            </g>
+
                             <!-- Легенда карты -->
-                            <g transform="translate(340, 415)">
+                            <g id="mapLegend" transform="translate(340, 415)">
                                 <rect width="240" height="68" rx="8" fill="#FFFFFF" fill-opacity="0.9" stroke="#D8CEBE"/>
                                 <circle cx="18" cy="20" r="6" fill="#8B2635"/>
                                 <text x="32" y="24" font-size="11" fill="#1E242B">Ключевые узлы маршрутов</text>
@@ -486,7 +573,7 @@
             <!-- Подвал модального окна -->
             <div class="bg-parchment px-6 py-3.5 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3">
                 <button id="modalShowOnMapBtn" class="px-4 py-2 rounded-xl bg-bronze hover:bg-bronzeLight text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
-                    <span>📍 Показать на карте района</span>
+                    <span>📍 Показать на карте</span>
                 </button>
                 <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 text-xs sm:text-sm font-medium transition">
                     Закрыть карточку
@@ -948,30 +1035,14 @@
         // Установка фильтра по эпохе
         function setEraFilter(era) {
             currentEra = era;
-            document.querySelectorAll('.era-btn').forEach(btn => {
-                if (btn.dataset.era === era) {
-                    btn.classList.remove('bg-parchmentDark', 'text-stone-700');
-                    btn.classList.add('bg-terracotta', 'text-white');
-                } else {
-                    btn.classList.add('bg-parchmentDark', 'text-stone-700');
-                    btn.classList.remove('bg-terracotta', 'text-white');
-                }
-            });
+            document.querySelectorAll('.era-btn').forEach(btn => setChipActive(btn, btn.dataset.era === era));
             applyFilters();
         }
 
         // Установка фильтра по теме
         function setThemeFilter(theme) {
             currentTheme = theme;
-            document.querySelectorAll('.theme-btn').forEach(btn => {
-                if (btn.dataset.theme === theme) {
-                    btn.classList.remove('bg-parchmentDark', 'text-stone-700');
-                    btn.classList.add('bg-bronze', 'text-white');
-                } else {
-                    btn.classList.add('bg-parchmentDark', 'text-stone-700');
-                    btn.classList.remove('bg-bronze', 'text-white');
-                }
-            });
+            document.querySelectorAll('.theme-btn').forEach(btn => setChipActive(btn, btn.dataset.theme === theme));
             applyFilters();
         }
 
@@ -985,19 +1056,67 @@
         // Применение фильтров и отрисовка карточек
         function applyFilters() {
             const query = document.getElementById('searchInput').value.toLowerCase().trim();
-            const filtered = monuments.filter(item => {
-                const matchEra = currentEra === 'all' || item.era === currentEra;
-                const matchTheme = currentTheme === 'all' || item.theme === currentTheme;
-                const matchQuery = !query || 
-                    item.title.toLowerCase().includes(query) ||
-                    item.location.toLowerCase().includes(query) ||
-                    item.history.toLowerCase().includes(query) ||
-                    item.dateAuthor.toLowerCase().includes(query);
-                return matchEra && matchTheme && matchQuery;
+            const matchQuery = item => !query ||
+                item.title.toLowerCase().includes(query) ||
+                item.location.toLowerCase().includes(query) ||
+                item.history.toLowerCase().includes(query) ||
+                item.dateAuthor.toLowerCase().includes(query);
+            const matchEra = (item, era) => era === 'all' || item.era === era;
+            const matchTheme = (item, theme) => theme === 'all' || item.theme === theme;
+
+            const filtered = monuments.filter(item =>
+                matchEra(item, currentEra) && matchTheme(item, currentTheme) && matchQuery(item));
+
+            // Счётчики на кнопках: сколько объектов будет показано при выборе этой кнопки
+            document.querySelectorAll('.era-btn').forEach(btn => {
+                const n = monuments.filter(i => matchEra(i, btn.dataset.era) && matchTheme(i, currentTheme) && matchQuery(i)).length;
+                setChipCount(btn, n);
+            });
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                const n = monuments.filter(i => matchTheme(i, btn.dataset.theme) && matchEra(i, currentEra) && matchQuery(i)).length;
+                setChipCount(btn, n);
             });
 
             renderMonumentsGrid(filtered);
         }
+
+        // ===== Кнопки-капсулы =====
+        function setChipActive(btn, active) {
+            if (!btn) return;
+            const was = btn.classList.contains('is-active');
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            if (active && !was) {
+                btn.classList.remove('chip-pop');
+                void btn.offsetWidth; // перезапуск анимации
+                btn.classList.add('chip-pop');
+            }
+        }
+
+        function setChipCount(btn, n) {
+            const el = btn.querySelector('.chip-count');
+            if (!el) return;
+            if (el.textContent !== String(n)) {
+                el.textContent = n;
+                if (el.animate) el.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+            }
+            btn.classList.toggle('is-empty', n === 0);
+        }
+
+        // Волна от точки нажатия
+        document.addEventListener('pointerdown', function(e) {
+            const btn = e.target.closest('.chip');
+            if (!btn || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const r = btn.getBoundingClientRect();
+            const size = Math.max(r.width, r.height);
+            const wave = document.createElement('span');
+            wave.className = 'chip-ripple';
+            wave.style.width = wave.style.height = size + 'px';
+            wave.style.left = (e.clientX - r.left - size / 2) + 'px';
+            wave.style.top = (e.clientY - r.top - size / 2) + 'px';
+            btn.appendChild(wave);
+            wave.addEventListener('animationend', () => wave.remove());
+        });
 
         // Отрисовка сетки карточек
         function renderMonumentsGrid(list) {
@@ -1081,7 +1200,7 @@
             document.getElementById('modalShowOnMapBtn').onclick = function() {
                 closeDetailModal();
                 switchTab('map');
-                filterByLocation(item.location);
+                filterByLocation(item.location, item.id);
                 document.getElementById('view-map').scrollIntoView({ behavior: 'smooth', block: 'start' });
             };
 
@@ -1096,13 +1215,12 @@
         function selectRoute(routeKey) {
             currentRoute = routeKey;
             const data = ROUTES_DATA[routeKey];
+            if (mapViewBox.join() !== MAP_FULL.join()) showWholeDistrict(true);
+            document.getElementById('mapCallout').classList.add('hidden');
 
             // Обновление кнопок маршрутов
             clearRouteButtons();
-            const activeBtn = document.getElementById('route-btn-' + routeKey);
-            activeBtn.classList.remove('bg-parchmentDark', 'text-stone-700', 'hover:bg-stone-200');
-            activeBtn.setAttribute('aria-pressed', 'true');
-            activeBtn.classList.add(routeKey === 'all' ? 'bg-graphite' : 'bg-terracotta', 'text-white');
+            setChipActive(document.getElementById('route-btn-' + routeKey), true);
 
             // Обновление описания маршрута
             document.getElementById('routeBadge').textContent = data.badge;
@@ -1131,6 +1249,82 @@
             renderRouteStops(stops);
         }
 
+        // Координаты населённых пунктов на SVG-схеме (для приближения)
+        const MAP_NODES = {
+            "с. Строенцы":  [140, 95],
+            "с. Выхватинцы": [148, 175],
+            "г. Рыбница":   [165, 265],
+            "с. Гидирим":   [245, 220],
+            "с. Попенки":   [178, 375],
+            "с. Воронково": [335, 305],
+            "с. Ленино":    [365, 185],
+            "с. Мокра":     [445, 135]
+        };
+        const MAP_FULL = [0, 0, 600, 500];
+        let mapViewBox = [...MAP_FULL];
+        let mapAnim = null;
+
+        // Плавная анимация viewBox SVG-карты
+        function animateMapTo(target) {
+            const svg = document.getElementById('districtMapSvg');
+            const from = [...mapViewBox];
+            const start = performance.now();
+            const duration = 550;
+            if (mapAnim) cancelAnimationFrame(mapAnim);
+            const step = (now) => {
+                const t = Math.min(1, (now - start) / duration);
+                const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                mapViewBox = from.map((v, i) => v + (target[i] - v) * e);
+                svg.setAttribute('viewBox', mapViewBox.join(' '));
+                if (t < 1) mapAnim = requestAnimationFrame(step);
+            };
+            mapAnim = requestAnimationFrame(step);
+        }
+
+        // Приблизить карту к населённому пункту
+        function zoomMapTo(locationName) {
+            const pt = MAP_NODES[locationName];
+            if (!pt) return showWholeDistrict(true);
+            const w = 260, h = 216; // ~2.3x приближение, пропорции 600x500
+            // смещаем центр чуть вправо — подписи сёл расположены справа от точки
+            let x = pt[0] - w * 0.3, y = pt[1] - h * 0.5;
+            x = Math.max(0, Math.min(600 - w, x));
+            y = Math.max(0, Math.min(500 - h, y));
+            document.getElementById('mapLegend').classList.add('hidden');
+            document.getElementById('mapZoomOutBtn').classList.remove('hidden');
+            animateMapTo([x, y, w, h]);
+        }
+
+        // Вернуть общий вид района
+        function showWholeDistrict(keepSelection) {
+            document.getElementById('mapLegend').classList.remove('hidden');
+            document.getElementById('mapZoomOutBtn').classList.add('hidden');
+            document.getElementById('mapCallout').classList.add('hidden');
+            animateMapTo(MAP_FULL);
+            if (keepSelection !== true && currentRoute === null) selectRoute('all');
+        }
+
+        // Выноска с названием конкретного памятника над точкой
+        function showMapCallout(locationName, text) {
+            const g = document.getElementById('mapCallout');
+            const pt = MAP_NODES[locationName];
+            if (!pt || !text) { g.classList.add('hidden'); return; }
+            const label = text.length > 46 ? text.slice(0, 44) + '…' : text;
+            const t = document.getElementById('mapCalloutText');
+            t.textContent = '📍 ' + label;
+            g.classList.remove('hidden');
+            const tw = t.getComputedTextLength ? t.getComputedTextLength() : label.length * 5;
+            const bx = Math.max(4, Math.min(596 - tw - 12, pt[0] - 12));
+            const by = Math.max(4, pt[1] - 36);
+            t.setAttribute('x', bx + 6);
+            t.setAttribute('y', by + 13);
+            const box = document.getElementById('mapCalloutBox');
+            box.setAttribute('x', bx);
+            box.setAttribute('y', by);
+            box.setAttribute('width', tw + 12);
+            box.setAttribute('height', 19);
+        }
+
         // Подсветка узлов карты: locations — активные пункты (null = все), selected — выбранный пункт
         function highlightMapNodes(locations, selected) {
             document.querySelectorAll('#districtMapSvg .map-node').forEach(node => {
@@ -1141,16 +1335,15 @@
         }
 
         function clearRouteButtons() {
-            document.querySelectorAll('.route-btn').forEach(btn => {
-                btn.classList.remove('bg-graphite', 'bg-terracotta', 'text-white');
-                btn.classList.add('bg-parchmentDark', 'text-stone-700', 'hover:bg-stone-200');
-                btn.setAttribute('aria-pressed', 'false');
-            });
+            document.querySelectorAll('.route-btn').forEach(btn => setChipActive(btn, false));
         }
 
         // Клик по конкретному населённому пункту на SVG-карте
-        function filterByLocation(locationName) {
+        function filterByLocation(locationName, monumentId) {
             currentRoute = null;
+            zoomMapTo(locationName);
+            const focusItem = monumentId ? monuments.find(m => m.id === monumentId) : null;
+            showMapCallout(locationName, focusItem ? focusItem.title : '');
             clearRouteButtons();
             highlightMapNodes(null, locationName);
             document.getElementById('routeBadge').textContent = "Выбранный населённый пункт";
@@ -1159,10 +1352,10 @@
             document.getElementById('routeStats').textContent = `Найдено объектов: ${stops.length}`;
             document.getElementById('routeDesc').textContent = `Перечень памятников истории и культуры, расположенных в населённом пункте «${locationName}». Нажмите на объект для открытия полной карточки.`;
             document.getElementById('activeRoutePath').classList.add('hidden');
-            renderRouteStops(stops);
+            renderRouteStops(stops, monumentId);
         }
 
-        function renderRouteStops(stops) {
+        function renderRouteStops(stops, focusId) {
             const container = document.getElementById('routeStopsList');
             container.scrollTop = 0;
             if (stops.length === 0) {
@@ -1170,7 +1363,7 @@
                 return;
             }
             container.innerHTML = stops.map((stop, index) => `
-                <div onclick="openDetailModal(${stop.id})" class="p-3 rounded-xl bg-parchment hover:bg-parchmentDark border border-stone-200/80 cursor-pointer transition flex items-start gap-3">
+                <div onclick="openDetailModal(${stop.id})" class="p-3 rounded-xl ${stop.id === focusId ? 'bg-terracotta/10 border-terracotta/60 ring-1 ring-terracotta/40' : 'bg-parchment border-stone-200/80'} hover:bg-parchmentDark border cursor-pointer transition flex items-start gap-3">
                     <div class="w-6 h-6 rounded-full bg-terracotta text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                         ${index + 1}
                     </div>
