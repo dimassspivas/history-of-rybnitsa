@@ -34,7 +34,15 @@
     </script>
     <style>
         body {
-            background-color: #FAF8F5;
+            background-color: #F6F1E7;
+            /* старая бумага: зерно + тёплая патина + затемнение краёв */
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .18 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+                radial-gradient(ellipse 70% 55% at 50% 35%, rgba(255, 252, 245, .85) 0%, rgba(255, 252, 245, 0) 70%),
+                radial-gradient(circle at 0% 0%, rgba(181, 137, 56, .16), transparent 42%),
+                radial-gradient(circle at 100% 100%, rgba(139, 38, 53, .08), transparent 45%),
+                radial-gradient(ellipse at center, transparent 60%, rgba(110, 82, 45, .14) 100%);
+            background-attachment: fixed;
             color: #1E242B;
             font-family: 'Inter', sans-serif;
         }
@@ -149,6 +157,66 @@
         .chip-row::-webkit-scrollbar { display: none; }
         .chip-row.at-end { -webkit-mask-image: none; mask-image: none; }
         .chip-row > .chip { scroll-snap-align: start; }
+        /* годы эпохи внутри активной кнопки */
+        .chip-years {
+            display: inline-grid; grid-template-columns: 0fr; opacity: 0; margin-left: -.5rem;
+            transition: grid-template-columns .45s cubic-bezier(.2, .8, .2, 1), opacity .3s ease, margin .45s cubic-bezier(.2, .8, .2, 1);
+        }
+        .chip-years > span {
+            overflow: hidden; white-space: nowrap;
+            font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 600;
+            font-size: .84rem; letter-spacing: .01em; font-variant-numeric: lining-nums;
+            padding-left: .6rem; border-left: 1px solid rgba(255, 255, 255, .45);
+        }
+        .chip.is-active .chip-years { grid-template-columns: 1fr; opacity: 1; margin-left: 0; transition-delay: .05s, .15s, .05s; }
+
+        /* лента времени под кнопками эпох */
+        .era-rail { padding: .35rem .1rem 0; max-width: 46rem; }
+        .era-rail-track {
+            position: relative; height: 6px; border-radius: 999px;
+            background: repeating-linear-gradient(90deg, #E6DED0 0 calc(25% - 3px), transparent calc(25% - 3px) 25%);
+        }
+        .era-rail-fill {
+            position: absolute; top: 0; bottom: 0; left: 0; width: 100%; border-radius: 999px;
+            background: linear-gradient(90deg, #B23A4D, #8B2635 60%, #B58938);
+            box-shadow: 0 2px 8px -2px rgba(139, 38, 53, .55);
+            transition: left .55s cubic-bezier(.2, .8, .2, 1), width .55s cubic-bezier(.2, .8, .2, 1), opacity .3s;
+        }
+        .era-rail-fill::after { /* бегущий блик */
+            content: ''; position: absolute; inset: 0; border-radius: inherit;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .55) 50%, transparent 100%);
+            background-size: 40% 100%; background-repeat: no-repeat;
+            animation: railShine 2.8s ease-in-out infinite;
+        }
+        @keyframes railShine { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+        .era-rail[data-active="0"] .era-rail-fill { left: 0;   width: calc(25% - 3px); }
+        .era-rail[data-active="1"] .era-rail-fill { left: 25%; width: calc(25% - 3px); }
+        .era-rail[data-active="2"] .era-rail-fill { left: 50%; width: calc(25% - 3px); }
+        .era-rail[data-active="3"] .era-rail-fill { left: 75%; width: 25%; }
+        .era-rail[data-active="all"] .era-rail-fill { opacity: .55; }
+        .era-rail-seg {
+            position: absolute; top: -8px; bottom: -8px; left: calc(var(--i) * 25%); width: 25%;
+            background: transparent; border: 0; cursor: pointer; padding: 0;
+        }
+        .era-rail-ticks { position: relative; height: 1.35rem; margin-top: .4rem; }
+        .era-rail-ticks span {
+            position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap;
+            font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: .78rem;
+            color: #A39A8C; transition: color .35s ease, transform .35s ease, font-weight .35s;
+        }
+        .era-rail-ticks span[data-t="0"] { left: 0; transform: none; }
+        .era-rail-ticks span[data-t="1"] { left: 25%; }
+        .era-rail-ticks span[data-t="2"] { left: 50%; }
+        .era-rail-ticks span[data-t="3"] { left: 75%; }
+        .era-rail-ticks span[data-t="4"] { right: 0; transform: none; }
+        .era-rail-ticks span.is-on { color: #8B2635; font-weight: 700; }
+        .era-rail-ticks span[data-t="1"].is-on, .era-rail-ticks span[data-t="2"].is-on,
+        .era-rail-ticks span[data-t="3"].is-on { transform: translateX(-50%) translateY(-1px); }
+        @media (prefers-reduced-motion: reduce) {
+            .era-rail-fill, .chip-years { transition: none; }
+            .era-rail-fill::after { animation: none; }
+        }
+
         .chip-count:empty { display: none; }
         .chip.is-active .chip-count { background: rgba(255, 255, 255, .22); color: #FFFFFF; }
         .chip.is-empty:not(.is-active) { opacity: .5; }
@@ -166,6 +234,29 @@
             .chip.chip-pop, .chip-ripple { animation: none; }
             .chip:hover { transform: none; }
         }
+
+        /* Шапка-гравюра */
+        .hero-map {
+            background: linear-gradient(180deg, rgba(234, 224, 204, .55) 0%, rgba(246, 241, 231, 0) 100%);
+        }
+        .hero-map::after { /* двойная рамка как на старых картах */
+            content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 0;
+            border-bottom: 1px solid rgba(138, 106, 59, .25);
+        }
+        .hero-engraving {
+            position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.12) 40%, #000 62%);
+                    mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.12) 40%, #000 62%);
+        }
+        @media (max-width: 1023px) {
+            /* на узких экранах гравюра уходит в нижнюю часть, под карточки статистики */
+            .hero-engraving {
+                opacity: .5;
+                -webkit-mask-image: linear-gradient(180deg, transparent 35%, #000 75%);
+                        mask-image: linear-gradient(180deg, transparent 35%, #000 75%);
+            }
+        }
+        footer { background: rgba(234, 224, 204, .6) !important; }
 
         .map-node { transition: opacity .25s ease; outline: none; }
         .map-node.is-dim { opacity: .3; }
@@ -220,8 +311,68 @@
     </header>
 
     <!-- HERO-БЛОК СО СТАТИСТИКОЙ ИЗ ПРОЕКТА -->
-    <section class="bg-gradient-to-b from-parchmentDark/70 to-parchment border-b border-stone-200/70">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <section class="hero-map relative overflow-hidden border-b border-stone-300/60">
+        <!-- Гравюра старинной карты: рельеф, Днестр, роза ветров, координаты Рыбницы -->
+        <svg class="hero-engraving" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+                <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                    <line x1="0" y1="0" x2="0" y2="6" stroke="#8A6A3B" stroke-width=".6" opacity=".35"/>
+                </pattern>
+                <path id="blob" vector-effect="non-scaling-stroke" d="M0,-100 C55,-98 105,-60 100,-5 C96,45 60,95 5,98 C-55,102 -102,55 -98,0 C-95,-55 -52,-102 0,-100 Z"/>
+            </defs>
+            <!-- сетка широт и долгот -->
+            <g stroke="#8A6A3B" stroke-width=".6" opacity=".22">
+                <path d="M0,80 H1200 M0,160 H1200 M0,240 H1200"/>
+                <path d="M150,0 V320 M450,0 V320 M750,0 V320 M1050,0 V320"/>
+            </g>
+            <g font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="11" fill="#8A6A3B" opacity=".55">
+                <text x="1056" y="76">47°46′ с. ш.</text>
+                <text x="756" y="314">29°00′ в. д.</text>
+                <text x="456" y="314">28°45′</text>
+            </g>
+            <!-- горизонтали рельефа -->
+            <g fill="none" stroke="#8A6A3B" opacity=".35">
+                <g transform="translate(860,120) rotate(-12)">
+                    <use href="#blob" transform="scale(1.9,1.1)" stroke-width=".9"/>
+                    <use href="#blob" transform="scale(1.55,.9)" stroke-width=".9"/>
+                    <use href="#blob" transform="scale(1.2,.7)" stroke-width=".9"/>
+                    <use href="#blob" transform="scale(.85,.5)" stroke-width=".9"/>
+                    <use href="#blob" transform="scale(.5,.3)" fill="url(#hatch)" stroke-width=".9"/>
+                </g>
+                <g transform="translate(620,300) rotate(18)">
+                    <use href="#blob" transform="scale(1.4,.8)" stroke-width=".9"/>
+                    <use href="#blob" transform="scale(1,.58)" stroke-width=".9"/>
+                    <use href="#blob" transform="scale(.6,.35)" stroke-width=".9"/>
+                </g>
+            </g>
+            <!-- Днестр -->
+            <path d="M720,-10 C760,60 690,115 745,170 C800,225 760,275 805,330" fill="none" stroke="#7FA6B8" stroke-width="16" stroke-linecap="round" opacity=".18"/>
+            <path d="M720,-10 C760,60 690,115 745,170 C800,225 760,275 805,330" fill="none" stroke="#5A8296" stroke-width="1" stroke-dasharray="5 4" opacity=".45"/>
+            <text x="0" y="0" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="13" fill="#5A8296" opacity=".6" transform="translate(762,92) rotate(66)">р. Днѣстръ</text>
+            <!-- точка Рыбницы -->
+            <g opacity=".6">
+                <circle cx="796" cy="214" r="9" fill="none" stroke="#8B2635" stroke-width="1"/>
+                <circle cx="796" cy="214" r="3" fill="#8B2635"/>
+                <text x="810" y="218" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="13" fill="#8B2635">Рыбница</text>
+            </g>
+            <!-- роза ветров -->
+            <g transform="translate(1110,225)" opacity=".5">
+                <circle r="46" fill="none" stroke="#8A6A3B" stroke-width=".8"/>
+                <circle r="40" fill="none" stroke="#8A6A3B" stroke-width=".5" stroke-dasharray="1.5 3"/>
+                <g fill="#8A6A3B">
+                    <path d="M0,-58 L7,0 L0,7 L-7,0 Z"/>
+                    <path d="M0,58 L7,0 L0,-7 L-7,0 Z" opacity=".55"/>
+                    <path d="M58,0 L0,7 L-7,0 L0,-7 Z" opacity=".55"/>
+                    <path d="M-58,0 L0,7 L7,0 L0,-7 Z" opacity=".55"/>
+                    <path d="M0,-30 L4,0 L0,4 L-4,0 Z" transform="rotate(45)" opacity=".7"/>
+                    <path d="M0,-30 L4,0 L0,4 L-4,0 Z" transform="rotate(135)" opacity=".7"/>
+                    <path d="M0,-30 L4,0 L0,4 L-4,0 Z" transform="rotate(225)" opacity=".7"/>
+                    <path d="M0,-30 L4,0 L0,4 L-4,0 Z" transform="rotate(315)" opacity=".7"/>
+                </g>
+                <text y="-64" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="12" font-weight="700" fill="#8A6A3B">N</text>
+            </g>
+        </svg>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                 <div class="lg:col-span-7 space-y-2.5">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-bronze/15 text-bronze text-xs font-semibold border border-bronze/30">
@@ -289,10 +440,27 @@
                     <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Хронологический период:</div>
                     <div class="chip-row" id="eraFilters">
                         <button type="button" data-era="all" onclick="setEraFilter('all')" class="era-btn chip chip--terracotta is-active"><span class="chip-dot"></span><span class="chip-label">Все эпохи</span><span class="chip-count"></span></button>
-                        <button type="button" data-era="Древнейший период" onclick="setEraFilter('Древнейший период')" class="era-btn chip chip--terracotta" title="Древнейший период (до н. э.)"><span class="chip-dot"></span><span class="chip-label">Древнейший период</span><span class="chip-count"></span></button>
-                        <button type="button" data-era="Российская империя" onclick="setEraFilter('Российская империя')" class="era-btn chip chip--terracotta" title="Российская империя (XIX – начало XX вв.)"><span class="chip-dot"></span><span class="chip-label">Российская империя</span><span class="chip-count"></span></button>
-                        <button type="button" data-era="Советский период" onclick="setEraFilter('Советский период')" class="era-btn chip chip--terracotta" title="Советский период (1917–1990)"><span class="chip-dot"></span><span class="chip-label">Советский период</span><span class="chip-count"></span></button>
-                        <button type="button" data-era="Современный период" onclick="setEraFilter('Современный период')" class="era-btn chip chip--terracotta" title="Современный период (с 1991 г.)"><span class="chip-dot"></span><span class="chip-label">Современность</span><span class="chip-count"></span></button>
+                        <button type="button" data-era="Древнейший период" onclick="setEraFilter('Древнейший период')" class="era-btn chip chip--terracotta" title="Древнейший период: от палеолита (≈200 тыс. лет назад) до IV в. до н. э."><span class="chip-dot"></span><span class="chip-label">Древнейший период</span><span class="chip-years" aria-hidden="true"><span>до IV в. до н. э.</span></span><span class="chip-count"></span></button>
+                        <button type="button" data-era="Российская империя" onclick="setEraFilter('Российская империя')" class="era-btn chip chip--terracotta" title="Российская империя: 1792–1917 (с Ясского мира до революции)"><span class="chip-dot"></span><span class="chip-label">Российская империя</span><span class="chip-years" aria-hidden="true"><span>1792–1917</span></span><span class="chip-count"></span></button>
+                        <button type="button" data-era="Советский период" onclick="setEraFilter('Советский период')" class="era-btn chip chip--terracotta" title="Советский период: 1917–1990"><span class="chip-dot"></span><span class="chip-label">Советский период</span><span class="chip-years" aria-hidden="true"><span>1917–1990</span></span><span class="chip-count"></span></button>
+                        <button type="button" data-era="Современный период" onclick="setEraFilter('Современный период')" class="era-btn chip chip--terracotta" title="Современный период: с 1991 г. по наши дни"><span class="chip-dot"></span><span class="chip-label">Современность</span><span class="chip-years" aria-hidden="true"><span>с 1991</span></span><span class="chip-count"></span></button>
+                    </div>
+                    <!-- Лента времени -->
+                    <div class="era-rail" id="eraRail" data-active="all" aria-hidden="true">
+                        <div class="era-rail-track">
+                            <div class="era-rail-fill"></div>
+                            <button type="button" tabindex="-1" class="era-rail-seg" style="--i:0" onclick="setEraFilter('Древнейший период')" title="Древнейший период"></button>
+                            <button type="button" tabindex="-1" class="era-rail-seg" style="--i:1" onclick="setEraFilter('Российская империя')" title="Российская империя"></button>
+                            <button type="button" tabindex="-1" class="era-rail-seg" style="--i:2" onclick="setEraFilter('Советский период')" title="Советский период"></button>
+                            <button type="button" tabindex="-1" class="era-rail-seg" style="--i:3" onclick="setEraFilter('Современный период')" title="Современный период"></button>
+                        </div>
+                        <div class="era-rail-ticks">
+                            <span data-t="0">палеолит</span>
+                            <span data-t="1">1792</span>
+                            <span data-t="2">1917</span>
+                            <span data-t="3">1990/91</span>
+                            <span data-t="4">наши дни</span>
+                        </div>
                     </div>
                 </div>
 
@@ -1049,6 +1217,7 @@
         function setEraFilter(era) {
             currentEra = era;
             document.querySelectorAll('.era-btn').forEach(btn => setChipActive(btn, btn.dataset.era === era));
+            updateEraRail(era);
             applyFilters();
         }
 
@@ -1091,6 +1260,26 @@
             });
 
             renderMonumentsGrid(filtered);
+        }
+
+        // Годы эпох (для карточек и ленты времени)
+        const ERA_ORDER = ['Древнейший период', 'Российская империя', 'Советский период', 'Современный период'];
+        const ERA_YEARS = {
+            'Древнейший период': 'до IV в. до н. э.',
+            'Российская империя': '1792–1917',
+            'Советский период': '1917–1990',
+            'Современный период': 'с 1991 г.'
+        };
+
+        function updateEraRail(era) {
+            const rail = document.getElementById('eraRail');
+            if (!rail) return;
+            const idx = ERA_ORDER.indexOf(era);
+            rail.dataset.active = idx < 0 ? 'all' : String(idx);
+            rail.querySelectorAll('.era-rail-ticks span').forEach(t => {
+                const n = Number(t.dataset.t);
+                t.classList.toggle('is-on', idx >= 0 && (n === idx || n === idx + 1));
+            });
         }
 
         // ===== Кнопки-капсулы =====
@@ -1164,7 +1353,7 @@
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 text-graphite text-[11px] font-semibold shadow-xs border border-stone-200/70">
                             📍 ${item.location}
                         </span>
-                        <span class="absolute bottom-2.5 right-3 px-2 py-0.5 rounded-md bg-terracotta/10 text-terracotta text-[11px] font-medium">
+                        <span class="absolute bottom-2.5 right-3 px-2 py-0.5 rounded-md bg-white/95 text-terracotta text-[11px] font-semibold shadow-sm border border-stone-200/70">
                             ${item.theme}
                         </span>
                     </div>
@@ -1173,7 +1362,7 @@
                     <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
                         <div class="space-y-2">
                             <div class="text-[11px] font-semibold uppercase tracking-wider text-bronze">
-                                ${item.era}
+                                ${item.era}${ERA_YEARS[item.era] ? ` <span class="normal-case tracking-normal font-serif-title italic text-stone-400 text-xs">· ${ERA_YEARS[item.era]}</span>` : ''}
                             </div>
                             <h3 class="text-lg font-bold text-graphite group-hover:text-terracotta transition leading-snug line-clamp-2">
                                 ${item.title}
@@ -1214,7 +1403,7 @@
             }
             document.getElementById('modalTitle').textContent = item.title;
             document.getElementById('modalLocation').textContent = item.addressDetail || item.location;
-            document.getElementById('modalClass').textContent = `${item.era} • ${item.theme}`;
+            document.getElementById('modalClass').textContent = `${item.era}${ERA_YEARS[item.era] ? ' (' + ERA_YEARS[item.era] + ')' : ''} • ${item.theme}`;
             document.getElementById('modalDateAuthor').textContent = item.dateAuthor;
             document.getElementById('modalStatus').textContent = item.status;
             document.getElementById('modalHistory').textContent = item.history;
