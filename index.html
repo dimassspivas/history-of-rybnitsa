@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виртуальный каталог памятников г. Рыбницы и Рыбницкого района</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение шрифтов Playfair Display и Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: '#FAF8F5',
+                        parchmentDark: '#F0ECE3',
+                        graphite: '#1E242B',
+                        terracotta: '#8B2635',
+                        terracottaLight: '#A83244',
+                        bronze: '#B58938',
+                        bronzeLight: '#D4A853',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1E242B;
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3, .font-serif-title {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+        /* Плавная анимация появления */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        /* Стилизация скроллбара */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F0ECE3;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C4B8A5;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8B2635;
+        }
+        /* Анимация пунктирной линии маршрута на карте */
+        @keyframes dashMove {
+            to { stroke-dashoffset: -24; }
+        }
+        .route-line-animated {
+            stroke-dasharray: 8 4;
+            animation: dashMove 1.2s linear infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta selection:text-white">
+
+    <!-- ШАПКА И НАВИГАЦИЯ -->
+    <header class="sticky top-0 z-40 bg-parchment/95 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+                <!-- Логотип и название -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('catalog')">
+                    <div class="w-10 h-10 rounded-xl bg-terracotta text-parchment flex items-center justify-center shadow-inner shrink-0 border border-bronze/40">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01M9 12h.01M15 12h.01" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-[11px] uppercase tracking-widest text-bronze font-semibold">Электронный архив • МОУ «РРГ №1»</div>
+                        <h1 class="text-lg sm:text-xl font-bold text-graphite leading-tight">Памятники г. Рыбницы и Рыбницкого района</h1>
+                    </div>
+                </div>
+
+                <!-- Навигация по вкладкам + кнопка добавления -->
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <nav class="flex bg-parchmentDark p-1 rounded-xl border border-stone-200/70">
+                        <button onclick="switchTab('catalog')" id="tab-btn-catalog" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-terracotta shadow-sm">
+                            Каталог объектов
+                        </button>
+                        <button onclick="switchTab('map')" id="tab-btn-map" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-stone-600 hover:text-graphite">
+                            Карта маршрутов
+                        </button>
+                        <button onclick="switchTab('about')" id="tab-btn-about" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-stone-600 hover:text-graphite">
+                            О проекте
+                        </button>
+                    </nav>
+                    <button onclick="openAddModal()" class="px-3 py-2 rounded-xl bg-terracotta hover:bg-terracottaLight text-white text-xs sm:text-sm font-medium shadow-sm transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        <span class="hidden sm:inline">Добавить карточку</span>
+                        <span class="sm:hidden">Добавить</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO-БЛОК СО СТАТИСТИКОЙ ИЗ ПРОЕКТА -->
+    <section class="bg-gradient-to-b from-parchmentDark/70 to-parchment border-b border-stone-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-7 space-y-2.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-bronze/15 text-bronze text-xs font-semibold border border-bronze/30">
+                        <span>Исследовательский проект по истории • 2026</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-graphite leading-snug">
+                        Историко-культурное наследие Левобережья Днестра в цифровом формате
+                    </h2>
+                    <p class="text-sm sm:text-base text-stone-600 leading-relaxed max-w-2xl">
+                        Систематизированный виртуальный каталог памятников археологии, архитектуры, трудовой и воинской славы города Рыбницы и сёл района — от палеолитических стоянок до мемориалов XXI века.
+                    </p>
+                </div>
+
+                <!-- 4 карточки статистики -->
+                <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+                    <div class="bg-white/90 p-3.5 rounded-2xl border border-stone-200/80 shadow-sm">
+                        <div class="text-2xl sm:text-3xl font-serif-title font-bold text-terracotta">13</div>
+                        <div class="text-xs text-stone-600 font-medium mt-0.5">объектов республиканского значения</div>
+                    </div>
+                    <div class="bg-white/90 p-3.5 rounded-2xl border border-stone-200/80 shadow-sm">
+                        <div class="text-2xl sm:text-3xl font-serif-title font-bold text-bronze">52</div>
+                        <div class="text-xs text-stone-600 font-medium mt-0.5">объекта местного значения в реестре</div>
+                    </div>
+                    <div class="bg-white/90 p-3.5 rounded-2xl border border-stone-200/80 shadow-sm">
+                        <div class="text-2xl sm:text-3xl font-serif-title font-bold text-graphite">4</div>
+                        <div class="text-xs text-stone-600 font-medium mt-0.5">исторические эпохи в классификации</div>
+                    </div>
+                    <div class="bg-white/90 p-3.5 rounded-2xl border border-stone-200/80 shadow-sm cursor-pointer hover:border-terracotta/50 transition" onclick="switchTab('map')">
+                        <div class="text-2xl sm:text-3xl font-serif-title font-bold text-terracotta">3</div>
+                        <div class="text-xs text-stone-600 font-medium mt-0.5 flex items-center justify-between">
+                            <span>экскурсионных маршрута</span>
+                            <span class="text-terracotta font-bold">→</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ВКЛАДКА 1: КАТАЛОГ ПАМЯТНИКОВ -->
+        <div id="view-catalog" class="animate-fade-in space-y-6">
+            
+            <!-- Панель поиска и двойной фильтрации -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row gap-3 justify-between">
+                    <!-- Поиск -->
+                    <div class="relative flex-grow">
+                        <svg class="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Поиск по названию, населённому пункту или личности (например: Строенцы, Витгенштейн, Меднек)..." 
+                            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-parchment border border-stone-200 text-sm focus:outline-none focus:border-terracotta transition">
+                    </div>
+                    <!-- Сброс фильтров -->
+                    <button onclick="resetFilters()" class="px-4 py-2.5 rounded-xl border border-stone-200 text-stone-600 hover:text-terracotta hover:border-terracotta/40 text-sm font-medium transition shrink-0">
+                        Сбросить фильтры
+                    </button>
+                </div>
+
+                <!-- Фильтр 1: Хронологический период -->
+                <div class="space-y-1.5">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Хронологический период:</div>
+                    <div class="flex flex-wrap gap-1.5" id="eraFilters">
+                        <button data-era="all" onclick="setEraFilter('all')" class="era-btn active px-3 py-1.5 rounded-lg text-xs font-medium bg-terracotta text-white transition">Все эпохи</button>
+                        <button data-era="Древнейший период" onclick="setEraFilter('Древнейший период')" class="era-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Древнейший период</button>
+                        <button data-era="Российская империя" onclick="setEraFilter('Российская империя')" class="era-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Российская империя (XIX – нач. XX вв.)</button>
+                        <button data-era="Советский период" onclick="setEraFilter('Советский период')" class="era-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Советский период (1917–1990)</button>
+                        <button data-era="Современный период" onclick="setEraFilter('Современный период')" class="era-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Современный период (с 1991 г.)</button>
+                    </div>
+                </div>
+
+                <!-- Фильтр 2: Тематическая группа -->
+                <div class="space-y-1.5">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Тематическая группа:</div>
+                    <div class="flex flex-wrap gap-1.5" id="themeFilters">
+                        <button data-theme="all" onclick="setThemeFilter('all')" class="theme-btn active px-3 py-1.5 rounded-lg text-xs font-medium bg-bronze text-white transition">Все темы</button>
+                        <button data-theme="Археология" onclick="setThemeFilter('Археология')" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Археология</button>
+                        <button data-theme="Военно-исторические" onclick="setThemeFilter('Военно-исторические')" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Военно-исторические</button>
+                        <button data-theme="Архитектура и храмы" onclick="setThemeFilter('Архитектура и храмы')" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Архитектура и храмы</button>
+                        <button data-theme="Выдающиеся личности" onclick="setThemeFilter('Выдающиеся личности')" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Выдающиеся личности</button>
+                        <button data-theme="Трудовая слава" onclick="setThemeFilter('Трудовая слава')" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">Трудовая слава</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Счётчик найденных объектов -->
+            <div class="flex items-center justify-between text-sm text-stone-600">
+                <div>Показано объектов в каталоге: <span id="catalogCount" class="font-bold text-graphite">0</span></div>
+                <div class="text-xs text-stone-500 hidden sm:block">Нажмите на карточку, чтобы открыть паспорт объекта (8 разделов)</div>
+            </div>
+
+            <!-- Сетка карточек -->
+            <div id="monumentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Генерируется через JS -->
+            </div>
+
+            <!-- Пустой результат поиска -->
+            <div id="emptyState" class="hidden bg-white rounded-2xl border border-stone-200 p-10 text-center space-y-3">
+                <div class="text-3xl">🏛️</div>
+                <h3 class="text-lg font-bold text-graphite">Памятники по заданным критериям не найдены</h3>
+                <p class="text-sm text-stone-500 max-w-md mx-auto">Попробуйте изменить параметры поиска или сбросить выбранные фильтры эпохи и тематики.</p>
+                <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-terracotta text-white text-sm font-medium">Показать все памятники</button>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 2: ИНТЕРАКТИВНАЯ КАРТА МАРШРУТОВ -->
+        <div id="view-map" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-sm space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-stone-100 pb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-graphite">Интерактивная карта и экскурсионные маршруты</h2>
+                        <p class="text-sm text-stone-600 mt-1">Выберите тематический маршрут или нажмите на любой населённый пункт на схеме Рыбницкого района</p>
+                    </div>
+                    <!-- Кнопки выбора маршрута -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="selectRoute('all')" id="route-btn-all" class="route-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-graphite text-white transition">
+                            Все точки района
+                        </button>
+                        <button onclick="selectRoute('center')" id="route-btn-center" class="route-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">
+                            1. Исторический центр Рыбницы
+                        </button>
+                        <button onclick="selectRoute('victory')" id="route-btn-victory" class="route-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">
+                            2. Память Великой Победы
+                        </button>
+                        <button onclick="selectRoute('north')" id="route-btn-north" class="route-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-parchmentDark text-stone-700 hover:bg-stone-200 transition">
+                            3. Строенцы — Выхватинцы
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- SVG-карта Рыбницкого района -->
+                    <div class="lg:col-span-7 bg-[#F3EFE6] rounded-2xl border border-stone-300/80 p-3 sm:p-4 relative overflow-hidden">
+                        <div class="flex items-center justify-between text-xs text-stone-500 mb-2 px-1">
+                            <span class="font-semibold uppercase tracking-wider">Схематическая карта-схема района</span>
+                            <span>р. Днестр (Левобережье)</span>
+                        </div>
+                        
+                        <svg id="districtMapSvg" viewBox="0 0 600 500" class="w-full h-auto rounded-xl bg-[#FAF7F0] border border-stone-200 shadow-inner">
+                            <!-- Сетка координат -->
+                            <defs>
+                                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#EAE4D7" stroke-width="1"/>
+                                </pattern>
+                            </defs>
+                            <rect width="600" height="500" fill="url(#grid)" />
+
+                            <!-- Контур Рыбницкого района -->
+                            <path d="M 130,45 L 330,35 L 510,95 L 545,230 L 490,375 L 360,455 L 180,445 L 135,345 L 105,220 Z" 
+                                  fill="#F2ECE0" stroke="#C9BFA9" stroke-width="2.5" />
+
+                            <!-- Река Днестр (западная граница) -->
+                            <path d="M 95,15 C 125,85 85,130 115,190 C 145,250 110,300 135,360 C 160,420 140,460 165,495" 
+                                  fill="none" stroke="#8FB8CA" stroke-width="14" stroke-linecap="round" opacity="0.65"/>
+                            <path d="M 95,15 C 125,85 85,130 115,190 C 145,250 110,300 135,360 C 160,420 140,460 165,495" 
+                                  fill="none" stroke="#5A92AB" stroke-width="2" stroke-dasharray="6 4"/>
+                            <text x="68" y="145" fill="#467A91" font-size="11" font-weight="600" transform="rotate(78 68,145)">река Днестр</text>
+
+                            <!-- Автодороги (фоновые) -->
+                            <path d="M 140,95 L 160,260 L 210,395 M 160,260 L 340,295 L 445,155 M 160,260 L 310,165" 
+                                  fill="none" stroke="#D8CEBE" stroke-width="3" stroke-linecap="round"/>
+
+                            <!-- Активная линия маршрута (динамически обновляется) -->
+                            <path id="activeRoutePath" d="" fill="none" stroke="#8B2635" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="route-line-animated hidden"/>
+
+                            <!-- Населённые пункты (узлы карты) -->
+                            <!-- 1. с. Строенцы -->
+                            <g class="map-node cursor-pointer" data-loc="с. Строенцы" onclick="filterByLocation('с. Строенцы')">
+                                <circle cx="140" cy="95" r="14" fill="#8B2635" fill-opacity="0.15"/>
+                                <circle cx="140" cy="95" r="7" fill="#8B2635" stroke="#FFF" stroke-width="2"/>
+                                <text x="155" y="99" font-size="13" font-weight="700" fill="#1E242B">с. Строенцы</text>
+                                <text x="155" y="113" font-size="10" fill="#6E655A">Башня ветров, мельница, городище</text>
+                            </g>
+
+                            <!-- 2. с. Выхватинцы -->
+                            <g class="map-node cursor-pointer" data-loc="с. Выхватинцы" onclick="filterByLocation('с. Выхватинцы')">
+                                <circle cx="148" cy="175" r="14" fill="#8B2635" fill-opacity="0.15"/>
+                                <circle cx="148" cy="175" r="7" fill="#8B2635" stroke="#FFF" stroke-width="2"/>
+                                <text x="163" y="179" font-size="13" font-weight="700" fill="#1E242B">с. Выхватинцы</text>
+                                <text x="163" y="193" font-size="10" fill="#6E655A">Стоянки Вермитка, бюст Рубинштейна</text>
+                            </g>
+
+                            <!-- 3. г. Рыбница (Центр) -->
+                            <g class="map-node cursor-pointer" data-loc="г. Рыбница" onclick="filterByLocation('г. Рыбница')">
+                                <circle cx="165" cy="265" r="20" fill="#8B2635" fill-opacity="0.2"/>
+                                <circle cx="165" cy="265" r="10" fill="#8B2635" stroke="#FFF" stroke-width="2.5"/>
+                                <text x="184" y="264" font-size="15" font-weight="800" fill="#8B2635">г. РЫБНИЦА</text>
+                                <text x="184" y="279" font-size="10" fill="#575047">Мемориал Славы, Собор, Костёл, ХТЗ</text>
+                            </g>
+
+                            <!-- 4. с. Гидирим -->
+                            <g class="map-node cursor-pointer" data-loc="с. Гидирим" onclick="filterByLocation('с. Гидирим')">
+                                <circle cx="245" cy="220" r="12" fill="#B58938" fill-opacity="0.2"/>
+                                <circle cx="245" cy="220" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
+                                <text x="258" y="224" font-size="12" font-weight="700" fill="#1E242B">с. Гидирим</text>
+                                <text x="258" y="237" font-size="10" fill="#6E655A">Мемориал с 10-м аркой</text>
+                            </g>
+
+                            <!-- 5. с. Попенки -->
+                            <g class="map-node cursor-pointer" data-loc="с. Попенки" onclick="filterByLocation('с. Попенки')">
+                                <circle cx="178" cy="375" r="12" fill="#B58938" fill-opacity="0.2"/>
+                                <circle cx="178" cy="375" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
+                                <text x="192" y="379" font-size="12" font-weight="700" fill="#1E242B">с. Попенки</text>
+                                <text x="192" y="392" font-size="10" fill="#6E655A">Церковь Иоанна Богослова (1834)</text>
+                            </g>
+
+                            <!-- 6. с. Воронково -->
+                            <g class="map-node cursor-pointer" data-loc="с. Воронково" onclick="filterByLocation('с. Воронково')">
+                                <circle cx="335" cy="305" r="13" fill="#B58938" fill-opacity="0.2"/>
+                                <circle cx="335" cy="305" r="6.5" fill="#B58938" stroke="#FFF" stroke-width="2"/>
+                                <text x="349" y="309" font-size="12" font-weight="700" fill="#1E242B">с. Воронково</text>
+                                <text x="349" y="322" font-size="10" fill="#6E655A">Успенская церковь (1800)</text>
+                            </g>
+
+                            <!-- 7. с. Ленино -->
+                            <g class="map-node cursor-pointer" data-loc="с. Ленино" onclick="filterByLocation('с. Ленино')">
+                                <circle cx="365" cy="185" r="12" fill="#B58938" fill-opacity="0.2"/>
+                                <circle cx="365" cy="185" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
+                                <text x="378" y="189" font-size="12" font-weight="700" fill="#1E242B">с. Ленино</text>
+                                <text x="378" y="202" font-size="10" fill="#6E655A">Памятник первым коммунарам</text>
+                            </g>
+
+                            <!-- 8. с. Мокра -->
+                            <g class="map-node cursor-pointer" data-loc="с. Мокра" onclick="filterByLocation('с. Мокра')">
+                                <circle cx="445" cy="135" r="12" fill="#B58938" fill-opacity="0.2"/>
+                                <circle cx="445" cy="135" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
+                                <text x="458" y="139" font-size="12" font-weight="700" fill="#1E242B">с. Мокра</text>
+                                <text x="458" y="152" font-size="10" fill="#6E655A">Памятник Ф. А. Антосяку</text>
+                            </g>
+
+                            <!-- Легенда карты -->
+                            <g transform="translate(340, 415)">
+                                <rect width="240" height="68" rx="8" fill="#FFFFFF" fill-opacity="0.9" stroke="#D8CEBE"/>
+                                <circle cx="18" cy="20" r="6" fill="#8B2635"/>
+                                <text x="32" y="24" font-size="11" fill="#1E242B">Ключевые узлы маршрутов</text>
+                                <circle cx="18" cy="44" r="5" fill="#B58938"/>
+                                <text x="32" y="48" font-size="11" fill="#1E242B">Сёла с памятниками реестра</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Описание маршрута и список остановок -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div id="routeInfoBox" class="bg-parchment p-4 rounded-2xl border border-stone-200 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span id="routeBadge" class="px-2.5 py-0.5 rounded-md bg-terracotta/10 text-terracotta text-xs font-semibold">Обзорная карта</span>
+                                <span id="routeStats" class="text-xs font-medium text-stone-500">8 населённых пунктов</span>
+                            </div>
+                            <h3 id="routeTitle" class="text-lg font-bold text-graphite">Все объекты культурного наследия района</h3>
+                            <p id="routeDesc" class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                                Нажмите на любой населённый пункт на карте слева или выберите один из трёх разработанных экскурсионных маршрутов выше, чтобы увидеть последовательность остановок.
+                            </p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Объекты на выбранном маршруте / в точке:</div>
+                            <div id="routeStopsList" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                                <!-- Генерируется JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 3: О ПРОЕКТЕ И МЕТОДОЛОГИЯ (Глава 2) -->
+        <div id="view-about" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-stone-200 shadow-sm space-y-6">
+                <div class="border-b border-stone-100 pb-4">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-bronze">Паспорт исследовательского проекта</div>
+                    <h2 class="text-2xl font-bold text-graphite mt-1">Памятники событиям и личностям г. Рыбницы и Рыбницкого района</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-stone-700 leading-relaxed">
+                    <div class="space-y-3 bg-parchment p-5 rounded-2xl border border-stone-200/80">
+                        <h3 class="text-lg font-bold text-terracotta">Цель и задачи создания каталога</h3>
+                        <p>
+                            <strong>Цель исследования:</strong> создание электронного виртуального каталога памятников города Рыбницы и Рыбницкого района для систематизации краеведческих знаний и использования на уроках истории.
+                        </p>
+                        <ul class="list-disc list-inside space-y-1.5 text-stone-600">
+                            <li>Определение понятия «памятник» как носителя исторической памяти;</li>
+                            <li>Классификация объектов по хронологическому и тематическому признакам;</li>
+                            <li>Проектирование унифицированной информационной карточки из 8 блоков;</li>
+                            <li>Разработка интерактивного интерфейса и экскурсионных маршрутов.</li>
+                        </ul>
+                    </div>
+
+                    <div class="space-y-3 bg-parchment p-5 rounded-2xl border border-stone-200/80">
+                        <h3 class="text-lg font-bold text-bronze">Структура информационной карточки</h3>
+                        <p>Каждый объект в электронном каталоге описан по единому стандарту, включающему 8 обязательных блоков:</p>
+                        <ol class="list-decimal list-inside space-y-1 text-stone-600 text-xs sm:text-sm">
+                            <li>Официальное и историческое наименование;</li>
+                            <li>Местоположение и географическая привязка;</li>
+                            <li>Хронологическая и тематическая принадлежность;</li>
+                            <li>Дата создания / открытия и авторство;</li>
+                            <li>Охранный статус (республиканский / местный);</li>
+                            <li>Историческая справка о событии или личности;</li>
+                            <li>Архитектурное описание и оценка сохранности;</li>
+                            <li>Визуальный образ и привязка к карте маршрутов.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПОЛНАЯ ИНФОРМАЦИОННАЯ КАРТОЧКА ПАМЯТНИКА (8 БЛОКОВ) -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden bg-graphite/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-stone-200 overflow-hidden my-auto animate-fade-in">
+            <!-- Шапка модального окна -->
+            <div class="bg-parchmentDark px-6 py-4 border-b border-stone-200 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <span id="modalEraBadge" class="px-2.5 py-0.5 rounded-md bg-terracotta text-white text-xs font-medium">Эпоха</span>
+                    <span id="modalThemeBadge" class="px-2.5 py-0.5 rounded-md bg-bronze/20 text-bronze text-xs font-semibold">Тема</span>
+                </div>
+                <button onclick="closeDetailModal()" class="w-8 h-8 rounded-lg bg-white border border-stone-200 flex items-center justify-center text-stone-500 hover:text-terracotta transition">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Тело модального окна -->
+            <div class="p-6 max-h-[80vh] overflow-y-auto space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                    <!-- Блок 8: Визуальный образ -->
+                    <div id="modalIllustration" class="md:col-span-5 h-56 rounded-xl bg-parchment border border-stone-200 flex items-center justify-center p-4">
+                        <!-- SVG иллюстрация -->
+                    </div>
+                    <div class="md:col-span-7 space-y-2.5">
+                        <div class="text-xs text-stone-400 uppercase tracking-wider font-semibold">1. Официальное наименование</div>
+                        <h3 id="modalTitle" class="text-2xl font-bold text-graphite leading-tight">Название памятника</h3>
+                        
+                        <div class="pt-1 space-y-1.5 text-sm">
+                            <div><span class="font-semibold text-stone-700">2. Местоположение:</span> <span id="modalLocation" class="text-stone-600"></span></div>
+                            <div><span class="font-semibold text-stone-700">3. Классификация:</span> <span id="modalClass" class="text-stone-600"></span></div>
+                            <div><span class="font-semibold text-stone-700">4. Дата и авторство:</span> <span id="modalDateAuthor" class="text-stone-600"></span></div>
+                            <div><span class="font-semibold text-stone-700">5. Охранный статус:</span> <span id="modalStatus" class="text-terracotta font-medium"></span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-stone-100">
+
+                <!-- Блоки 6 и 7 -->
+                <div class="space-y-4 text-sm leading-relaxed">
+                    <div class="bg-parchment p-4 rounded-xl border border-stone-200/70">
+                        <div class="font-bold text-graphite mb-1">6. Историческая справка</div>
+                        <p id="modalHistory" class="text-stone-700"></p>
+                    </div>
+
+                    <div class="bg-parchment p-4 rounded-xl border border-stone-200/70">
+                        <div class="font-bold text-graphite mb-1">7. Архитектурно-художественное описание и текущее состояние</div>
+                        <p id="modalCondition" class="text-stone-700"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Подвал модального окна -->
+            <div class="bg-parchment px-6 py-3.5 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3">
+                <button id="modalShowOnMapBtn" class="px-4 py-2 rounded-xl bg-bronze hover:bg-bronzeLight text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                    <span>📍 Показать на карте района</span>
+                </button>
+                <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 text-xs sm:text-sm font-medium transition">
+                    Закрыть карточку
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ДОБАВЛЕНИЕ НОВОЙ КАРТОЧКИ -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden bg-graphite/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-stone-200 overflow-hidden my-auto animate-fade-in">
+            <div class="bg-parchmentDark px-6 py-4 border-b border-stone-200 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-graphite">Добавление нового объекта в каталог</h3>
+                <button onclick="closeAddModal()" class="w-8 h-8 rounded-lg bg-white border border-stone-200 flex items-center justify-center text-stone-500 hover:text-terracotta">✕</button>
+            </div>
+            <form id="addMonumentForm" onsubmit="handleAddMonument(event)" class="p-6 space-y-3.5 text-sm max-h-[80vh] overflow-y-auto">
+                <div>
+                    <label class="block font-semibold text-stone-700 mb-1">1. Официальное наименование *</label>
+                    <input type="text" id="newTitle" required placeholder="Например: Памятник воинам-интернационалистам" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:border-terracotta focus:outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1">2. Населённый пункт *</label>
+                        <select id="newLocation" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:border-terracotta focus:outline-none bg-white">
+                            <option value="г. Рыбница">г. Рыбница</option>
+                            <option value="с. Строенцы">с. Строенцы</option>
+                            <option value="с. Выхватинцы">с. Выхватинцы</option>
+                            <option value="с. Воронково">с. Воронково</option>
+                            <option value="с. Попенки">с. Попенки</option>
+                            <option value="с. Гидирим">с. Гидирим</option>
+                            <option value="с. Ленино">с. Ленино</option>
+                            <option value="с. Мокра">с. Мокра</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1">3. Хронологический период *</label>
+                        <select id="newEra" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:border-terracotta focus:outline-none bg-white">
+                            <option value="Древнейший период">Древнейший период</option>
+                            <option value="Российская империя">Российская империя</option>
+                            <option value="Советский период">Советский период</option>
+                            <option value="Современный период" selected>Современный период</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1">Тематическая группа *</label>
+                        <select id="newTheme" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:border-terracotta focus:outline-none bg-white">
+                            <option value="Археология">Археология</option>
+                            <option value="Военно-исторические">Военно-исторические</option>
+                            <option value="Архитектура и храмы">Архитектура и храмы</option>
+                            <option value="Выдающиеся личности">Выдающиеся личности</option>
+                            <option value="Трудовая слава">Трудовая слава</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1">4. Дата создания / открытия *</label>
+                        <input type="text" id="newDate" required placeholder="Например: 1995 г." class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:border-terracotta focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-stone-700 mb-1">5. Охранный статус</label>
+                    <input type="text" id="newStatus" value="Памятник истории местного значения" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:border-terracotta focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-semibold text-stone-700 mb-1">6. Историческая справка *</label>
+                    <textarea id="newHistory" required rows="2" placeholder="Краткое описание события или личности..." class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:border-terracotta focus:outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="block font-semibold text-stone-700 mb-1">7. Описание и текущее состояние *</label>
+                    <textarea id="newCondition" required rows="2" placeholder="Материал, особенности композиции, сохранность..." class="w-full px-3.5 py-2 rounded-xl border border-stone-300 focus:border-terracotta focus:outline-none"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-600">Отмена</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-terracotta text-white font-medium hover:bg-terracottaLight">Сохранить в каталог</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- УВЕДОМЛЕНИЕ (ВМЕСТО ALERT) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden bg-graphite text-white px-4 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2.5 animate-fade-in">
+        <span class="text-bronzeLight">✔</span>
+        <span id="toastText">Карточка успешно добавлена в каталог</span>
+    </div>
+
+    <!-- ПОДВАЛ -->
+    <footer class="bg-parchmentDark border-t border-stone-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+            <div>
+                <span class="font-semibold text-graphite">МОУ «Рыбницкая русская гимназия №1»</span> • Индивидуальный проект по истории (2026 г.)
+            </div>
+            <div>
+                Выполнила: Гребенюк Алина Сергеевна • Электронный виртуальный каталог наследия
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT: БАЗА ДАННЫХ ПАМЯТНИКОВ И ЛОГИКА ИНТЕРФЕЙСА -->
+    <script>
+        // Стилизованные архитектурно-исторические SVG-иллюстрации по темам
+        const ILLUSTRATIONS = {
+            'Археология': `
+                <svg viewBox="0 0 160 110" class="w-36 h-24 text-bronze">
+                    <path d="M15 90 Q45 30 85 45 Q125 60 145 90 Z" fill="#E8DEC8" stroke="currentColor" stroke-width="2"/>
+                    <path d="M55 90 C55 62, 95 62, 95 90 Z" fill="#1E242B" opacity="0.8"/>
+                    <path d="M32 90 L38 58 L46 60 L44 90 Z" fill="#8B2635" opacity="0.85"/>
+                    <circle cx="40" cy="66" r="2" fill="#FAF8F5"/>
+                    <path d="M10 90 H150" stroke="#8B2635" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`,
+            'Архитектура и храмы': `
+                <svg viewBox="0 0 160 110" class="w-36 h-24 text-terracotta">
+                    <rect x="45" y="48" width="70" height="44" fill="#EFE8D8" stroke="currentColor" stroke-width="2"/>
+                    <path d="M40 48 L80 26 L120 48 Z" fill="#B58938" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M72 26 C72 14, 88 14, 88 26 Z" fill="currentColor"/>
+                    <path d="M80 6 V16 M76 10 H84" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M72 92 V70 C72 64, 88 64, 88 70 V92 Z" fill="#8B2635" opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+                    <line x1="20" y1="92" x2="140" y2="92" stroke="#1E242B" stroke-width="2"/>
+                </svg>`,
+            'Военно-исторические': `
+                <svg viewBox="0 0 160 110" class="w-36 h-24 text-terracotta">
+                    <polygon points="62,90 70,18 76,18 78,90" fill="currentColor"/>
+                    <polygon points="82,90 84,18 90,18 98,90" fill="#B58938"/>
+                    <polygon points="80,68 74,80 86,80" fill="#D97706"/>
+                    <rect x="35" y="90" width="90" height="6" rx="2" fill="#1E242B"/>
+                    <path d="M45 84 L55 76 L62 84" fill="none" stroke="#B58938" stroke-width="2"/>
+                    <path d="M98 84 L105 76 L115 84" fill="none" stroke="#B58938" stroke-width="2"/>
+                </svg>`,
+            'Выдающиеся личности': `
+                <svg viewBox="0 0 160 110" class="w-36 h-24 text-graphite">
+                    <rect x="64" y="54" width="32" height="38" rx="2" fill="#E6DEC8" stroke="#8B2635" stroke-width="2"/>
+                    <circle cx="80" cy="30" r="11" fill="#B58938"/>
+                    <path d="M62 54 C62 42, 98 42, 98 54 Z" fill="#8B2635"/>
+                    <line x1="40" y1="92" x2="120" y2="92" stroke="#1E242B" stroke-width="2.5"/>
+                </svg>`,
+            'Трудовая слава': `
+                <svg viewBox="0 0 160 110" class="w-36 h-24 text-terracotta">
+                    <rect x="42" y="82" width="76" height="10" rx="2" fill="#E6DEC8" stroke="#1E242B" stroke-width="2"/>
+                    <rect x="52" y="52" width="46" height="20" rx="3" fill="currentColor"/>
+                    <rect x="55" y="38" width="22" height="16" rx="2" fill="#B58938"/>
+                    <circle cx="62" cy="72" r="11" fill="#1E242B" stroke="#FAF8F5" stroke-width="2"/>
+                    <circle cx="94" cy="75" r="8" fill="#1E242B" stroke="#FAF8F5" stroke-width="2"/>
+                    <line x1="90" y1="52" x2="90" y2="38" stroke="#1E242B" stroke-width="3"/>
+                </svg>`
+        };
+
+        // Фотографии памятников: ключ — id памятника, значение — путь к файлу в папке images/
+        // Чтобы добавить фото: положите файл в images/ и допишите строку сюда.
+        const PHOTOS = {
+            1: 'images/1.jpg',
+            2: 'images/2.jpg',
+            3: 'images/3.jpg',
+            4: 'images/4.jpg',
+            5: 'images/5.jpg',
+            6: 'images/6.jpg',
+            7: 'images/7.jpg',
+            8: 'images/8.jpg',
+            9: 'images/9.jpg',
+            10: 'images/10.jpg',
+            11: 'images/11.jpg',
+            12: 'images/12.jpg',
+            13: 'images/13.jpg',
+            15: 'images/15.jpg',
+            16: 'images/16.jpg',
+            17: 'images/17.jpg',
+            // 14 — Памятник Ф. А. Антосяку: фото нет
+        };
+
+        function getPhoto(item) {
+            return item.image || PHOTOS[item.id] || null;
+        }
+
+        // Исходная база данных из 17 реальных памятников г. Рыбницы и Рыбницкого района
+        const INITIAL_MONUMENTS = [
+            {
+                id: 1,
+                title: "Стоянки «Вермитка I, III» и Выхватинецкий грот",
+                location: "с. Выхватинцы",
+                addressDetail: "с. Выхватинцы, балка Вермитка (левый берег р. Днестр)",
+                era: "Древнейший период",
+                theme: "Археология",
+                dateAuthor: "Эпоха палеолита (более 200 тыс. лет назад); исследованы археологами в XX веке",
+                status: "Памятник археологии республиканского значения",
+                history: "Уникальные многослойные стоянки первобытного человека эпохи раннего и среднего палеолита, а также позднетрипольский могильник. Находки подтверждают заселение территории Рыбницкого района в глубокой древности.",
+                condition: "Природно-археологический ландшафт; каменный грот и террасы балки сохранены, включены в научные своды и реестр культурного наследия."
+            },
+            {
+                id: 2,
+                title: "Городища гетов V–IV веков до н. э.",
+                location: "с. Выхватинцы",
+                addressDetail: "Окраины с. Выхватинцы и с. Строенцы, высокие мысы над р. Днестр",
+                era: "Древнейший период",
+                theme: "Археология",
+                dateAuthor: "V–IV вв. до н. э. (ранний железный век)",
+                status: "Памятник археологии республиканского значения",
+                history: "Укреплённые поселения фракийских племён гетов, защищённые земляными валами и рвами. Свидетельствуют об активных торговых и культурных контактах населения Поднестровья с античным миром.",
+                condition: "Сохранились остатки оборонительных земляных валов и культурный слой; находятся под государственной охраной."
+            },
+            {
+                id: 3,
+                title: "«Башня ветров» (Памятник П. Х. Витгенштейну)",
+                location: "с. Строенцы",
+                addressDetail: "с. Строенцы, скалистый уступ над долиной р. Днестр",
+                era: "Российская империя",
+                theme: "Архитектура и храмы",
+                dateAuthor: "1870-е гг.; возведена по заказу княгини Эмилии Трубецкой (дочери П. Х. Витгенштейна)",
+                status: "Памятник архитектуры и истории республиканского значения",
+                history: "Мемориальная беседка-ротонда возведена в память о фельдмаршале Петре Христиановиче Витгенштейне, герое Отечественной войны 1812 года, владевшем имением в селе Строенцы.",
+                condition: "Удовлетворительное; сложена из местного тёсаного известняка с четырьмя колоннами, проведена частичная реставрация кровли."
+            },
+            {
+                id: 4,
+                title: "Старинная водяная мельница конца XIX века",
+                location: "с. Строенцы",
+                addressDetail: "с. Строенцы, у ручья в центре села",
+                era: "Российская империя",
+                theme: "Архитектура и храмы",
+                dateAuthor: "Конец XIX века; построена по заказу семьи князей Витгенштейнов",
+                status: "Памятник промышленной архитектуры республиканского значения",
+                history: "Уникальный образец индустриального наследия XIX века. Мельница была оснащена передовыми для своего времени механизмами, доставленными из Швейцарии, и обслуживала весь северный округ.",
+                condition: "Каменное двухэтажное здание сохранило аутентичный облик и часть исторических механизмов; популярный туристический объект."
+            },
+            {
+                id: 5,
+                title: "Церковь Архангела Михаила",
+                location: "с. Строенцы",
+                addressDetail: "с. Строенцы, центральная часть села",
+                era: "Российская империя",
+                theme: "Архитектура и храмы",
+                dateAuthor: "1829 / 1860 гг.",
+                status: "Памятник архитектуры республиканского значения",
+                history: "Православный храм, ставший духовным центром села Строенцы в XIX веке. Построен на средства прихожан и владельцев имения в традициях русского классицизма.",
+                condition: "Хорошее; действующий православный храм, поддерживается в ухоженном состоянии."
+            },
+            {
+                id: 6,
+                title: "Церковь Успения Пресвятой Богородицы",
+                location: "с. Воронково",
+                addressDetail: "с. Воронково, Рыбницкий район",
+                era: "Российская империя",
+                theme: "Архитектура и храмы",
+                dateAuthor: "1800 г.",
+                status: "Памятник архитектуры республиканского значения",
+                history: "Один из старейших сохранившихся каменных храмов Рыбницкого района, возведённый на рубеже XVIII–XIX веков и отражающий развитие церковного зодчества Левобережья Днестра.",
+                condition: "Хорошее; исторический архитектурный облик сохранён, проводятся регулярные богослужения."
+            },
+            {
+                id: 7,
+                title: "Церковь святого апостола Иоанна Богослова",
+                location: "с. Попенки",
+                addressDetail: "с. Попенки, Рыбницкий район",
+                era: "Российская империя",
+                theme: "Архитектура и храмы",
+                dateAuthor: "1834 г.",
+                status: "Памятник архитектуры местного значения",
+                history: "Каменный православный храм первой половины XIX века, являющийся важной архитектурной доминантой села Попенки и памятником духовной культуры региона.",
+                condition: "Удовлетворительное / хорошее; действует, поддерживается силами общины."
+            },
+            {
+                id: 8,
+                title: "Римско-католический костёл Святого Иосифа",
+                location: "г. Рыбница",
+                addressDetail: "г. Рыбница, ул. Кирова",
+                era: "Российская империя",
+                theme: "Архитектура и храмы",
+                dateAuthor: "Оригинал 1815–1817 гг.; разрушен в 1930-е гг.; восстановлен в 2003 г.",
+                status: "Памятник истории и культуры местного значения",
+                history: "Исторический католический храм Рыбницы, свидетельствующий о многонациональном и поликультурном составе населения города в XIX – начале XX веков.",
+                condition: "Отличное; здание полностью воссоздано по историческим чертежам и является действующим храмом."
+            },
+            {
+                id: 9,
+                title: "Бюст композитора А. Г. Рубинштейна",
+                location: "с. Выхватинцы",
+                addressDetail: "с. Выхватинцы, территория Дома-музея А. Г. Рубинштейна",
+                era: "Российская империя",
+                theme: "Выдающиеся личности",
+                dateAuthor: "Открыт в 1972 г.; скульптор О. К. Комов",
+                status: "Памятник искусства и истории республиканского значения",
+                history: "Установлен на малой родине выдающегося русского композитора, пианиста, дирижёра и основателя первой в России Петербургской консерватории Антона Григорьевича Рубинштейна (1829–1894).",
+                condition: "Хорошее; бронзовый бюст на гранитном постаменте находится под постоянным присмотром сотрудников музея."
+            },
+            {
+                id: 10,
+                title: "Мемориал Воинской Славы",
+                location: "г. Рыбница",
+                addressDetail: "г. Рыбница, пересечение ул. Вальченко и ул. Кирова",
+                era: "Советский период",
+                theme: "Военно-исторические",
+                dateAuthor: "Открыт 9 мая 1975 г.; архитектор В. П. Меднек, скульпторы И. М. Богдеско, Л. И. Дубиновский",
+                status: "Памятник истории республиканского значения",
+                history: "Центральный мемориальный комплекс города, открытый к 30-летию Победы. Посвящён воинам-освободителям Красной Армии и жителям Рыбницкого района, павшим в боях Великой Отечественной войны (1941–1945 гг.).",
+                condition: "Хорошее; величественные 24-метровые пилоны, барельефы, Вечный огонь и прилегающий сквер содержатся в образцовом порядке."
+            },
+            {
+                id: 11,
+                title: "Сельский мемориал с 10-метровой аркой и колоколом",
+                location: "с. Гидирим",
+                addressDetail: "с. Гидирим, центральная площадь",
+                era: "Советский период",
+                theme: "Военно-исторические",
+                dateAuthor: "1970-е гг.",
+                status: "Памятник истории местного значения",
+                history: "Крупнейший в Рыбницком районе сельский мемориальный комплекс, увековечивающий память односельчан, не вернувшихся с фронтов Великой Отечественной войны.",
+                condition: "Хорошее; монументальная 10-метровая арка с колоколом и мемориальные плиты регулярно обновляются к Дню Победы."
+            },
+            {
+                id: 12,
+                title: "Памятник первым коммунарам",
+                location: "с. Ленино",
+                addressDetail: "с. Ленино, Рыбницкий район",
+                era: "Советский период",
+                theme: "Трудовая слава",
+                dateAuthor: "Советский период (1960-е гг.)",
+                status: "Памятник истории местного значения",
+                history: "Посвящён организаторам и участникам первых коллективных хозяйств в Рыбницком районе в 1920-е годы и становлению аграрного сектора региона.",
+                condition: "Удовлетворительное; памятный знак благоустроен силами сельской администрации."
+            },
+            {
+                id: 13,
+                title: "Памятник-трактор «ХТЗ»",
+                location: "г. Рыбница",
+                addressDetail: "г. Рыбница, при въезде / промышленная зона",
+                era: "Советский период",
+                theme: "Трудовая слава",
+                dateAuthor: "1970-е гг.",
+                status: "Памятник истории и техники местного значения",
+                history: "Подлинный колёсный трактор Харьковского тракторного завода 1930-х годов, установленный на постаменте в честь первых механизаторов Рыбницкого района и трудовых подвигов хлеборобов.",
+                condition: "Хорошее; реликвия технической истории сохранена на постаменте."
+            },
+            {
+                id: 14,
+                title: "Памятник организатору крестьянского восстания Ф. А. Антосяку",
+                location: "с. Мокра",
+                addressDetail: "с. Мокра, центр села",
+                era: "Советский период",
+                theme: "Выдающиеся личности",
+                dateAuthor: "Советский период",
+                status: "Памятник истории местного значения",
+                history: "Установлен в честь Фёдора Андреевича Антосяка — уроженца края, руководителя крестьянского движения начала XX века, боровшегося за права крестьян Поднестровья.",
+                condition: "Хорошее; памятник является важным объектом локальной истории села Мокра."
+            },
+            {
+                id: 15,
+                title: "Сквер и памятный знак имени генерал-майора К. Н. Цветкова",
+                location: "г. Рыбница",
+                addressDetail: "г. Рыбница, сквер им. К. Н. Цветкова",
+                era: "Современный период",
+                theme: "Военно-исторические",
+                dateAuthor: "Открыт в 2004 г. (к 60-летию освобождения города)",
+                status: "Памятник истории местного значения",
+                history: "Посвящён командиру 41-й гвардейской стрелковой дивизии генерал-майору Константину Николаевичу Цветкову, части которого в марте 1944 года освобождали город Рыбницу от немецко-румынских захватчиков.",
+                condition: "Отличное; благоустроенная парковая зона в центре города."
+            },
+            {
+                id: 16,
+                title: "Памятник жертвам Рыбницкого гетто",
+                location: "г. Рыбница",
+                addressDetail: "г. Рыбница, район бывшего гетто",
+                era: "Современный период",
+                theme: "Военно-исторические",
+                dateAuthor: "Конец XX – начало XXI вв.",
+                status: "Памятник истории местного значения",
+                history: "Мемориальный знак в память о тысячах мирных жителей — узников Рыбницкого гетто, погибших в годы оккупации в период Великой Отечественной войны (1941–1944 гг.).",
+                condition: "Хорошее; мемориал служит местом проведения ежегодных траурных митингов памяти."
+            },
+            {
+                id: 17,
+                title: "Михаило-Архангельский собор",
+                location: "г. Рыбница",
+                addressDetail: "г. Рыбница, ул. Кирова",
+                era: "Современный период",
+                theme: "Архитектура и храмы",
+                dateAuthor: "Строился 15 лет; освящён в 2006 году",
+                status: "Современный объект культурного и духовного наследия",
+                history: "Крупнейший православный собор Приднестровья, возведённый в честь небесного покровителя города Рыбницы — Архистратига Михаила. Символ духовного возрождения города в XXI веке.",
+                condition: "Отличное; величественный храмовый комплекс с благоустроенной территорией."
+            }
+        ];
+
+        // Данные экскурсионных маршрутов
+        const ROUTES_DATA = {
+            all: {
+                badge: "Обзорная карта района",
+                stats: "8 населённых пунктов • 17 объектов",
+                title: "Все объекты культурного наследия Рыбницы и района",
+                desc: "Нажмите на любой населённый пункт на карте слева или выберите один из трёх тематических экскурсионных маршрутов, чтобы увидеть пошаговый план осмотра памятников.",
+                path: "",
+                locations: ["г. Рыбница", "с. Строенцы", "с. Выхватинцы", "с. Воронково", "с. Попенки", "с. Гидирим", "с. Ленино", "с. Мокра"]
+            },
+            center: {
+                badge: "Маршрут № 1 • Пеший",
+                stats: "Длительность: ~1,5 часа • 4,2 км",
+                title: "«Исторический центр Рыбницы»",
+                desc: "Знакомство с архитектурными доминантами, поликультурным наследием и воинскими мемориалами города Рыбницы от XIX века до современности.",
+                path: "M 165,265 L 152,250 L 178,252 L 165,278 Z",
+                locations: ["г. Рыбница"]
+            },
+            victory: {
+                badge: "Маршрут № 2 • Военно-патриотический",
+                stats: "Длительность: ~2,5 часа • 28 км",
+                title: "«Память Великой Победы»",
+                desc: "Маршрут охватывает ключевые мемориальные комплексы города Рыбницы и крупнейший сельский мемориал района в селе Гидирим.",
+                path: "M 165,265 L 245,220",
+                locations: ["г. Рыбница", "с. Гидирим"]
+            },
+            north: {
+                badge: "Маршрут № 3 • Краеведческий выездной",
+                stats: "Длительность: ~4 часа • 36 км вдоль Днестра",
+                title: "«Жемчужины северного Приднестровья: Строенцы — Выхватинцы»",
+                desc: "Путешествие вдоль живописного берега Днестра: от палеолитических гротов и родины композитора А. Г. Рубинштейна до романтического наследия князей Витгенштейнов в Строенцах.",
+                path: "M 165,265 L 148,175 L 140,95",
+                locations: ["г. Рыбница", "с. Выхватинцы", "с. Строенцы"]
+            }
+        };
+
+        // Состояние приложения
+        let monuments = [];
+        let currentEra = 'all';
+        let currentTheme = 'all';
+        let currentRoute = 'all';
+
+        // Инициализация при загрузке
+        window.onload = function() {
+            const saved = localStorage.getItem('rybnitsa_catalog_v1');
+            if (saved) {
+                try {
+                    monuments = JSON.parse(saved);
+                } catch (e) {
+                    monuments = [...INITIAL_MONUMENTS];
+                }
+            } else {
+                monuments = [...INITIAL_MONUMENTS];
+            }
+            applyFilters();
+            selectRoute('all');
+        };
+
+        // Переключение вкладок
+        function switchTab(tabName) {
+            ['catalog', 'map', 'about'].forEach(t => {
+                document.getElementById('view-' + t).classList.add('hidden');
+                const btn = document.getElementById('tab-btn-' + t);
+                btn.classList.remove('bg-white', 'text-terracotta', 'shadow-sm');
+                btn.classList.add('text-stone-600');
+            });
+
+            document.getElementById('view-' + tabName).classList.remove('hidden');
+            const activeBtn = document.getElementById('tab-btn-' + tabName);
+            activeBtn.classList.add('bg-white', 'text-terracotta', 'shadow-sm');
+            activeBtn.classList.remove('text-stone-600');
+        }
+
+        // Установка фильтра по эпохе
+        function setEraFilter(era) {
+            currentEra = era;
+            document.querySelectorAll('.era-btn').forEach(btn => {
+                if (btn.dataset.era === era) {
+                    btn.classList.remove('bg-parchmentDark', 'text-stone-700');
+                    btn.classList.add('bg-terracotta', 'text-white');
+                } else {
+                    btn.classList.add('bg-parchmentDark', 'text-stone-700');
+                    btn.classList.remove('bg-terracotta', 'text-white');
+                }
+            });
+            applyFilters();
+        }
+
+        // Установка фильтра по теме
+        function setThemeFilter(theme) {
+            currentTheme = theme;
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                if (btn.dataset.theme === theme) {
+                    btn.classList.remove('bg-parchmentDark', 'text-stone-700');
+                    btn.classList.add('bg-bronze', 'text-white');
+                } else {
+                    btn.classList.add('bg-parchmentDark', 'text-stone-700');
+                    btn.classList.remove('bg-bronze', 'text-white');
+                }
+            });
+            applyFilters();
+        }
+
+        // Сброс фильтров
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            setEraFilter('all');
+            setThemeFilter('all');
+        }
+
+        // Применение фильтров и отрисовка карточек
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const filtered = monuments.filter(item => {
+                const matchEra = currentEra === 'all' || item.era === currentEra;
+                const matchTheme = currentTheme === 'all' || item.theme === currentTheme;
+                const matchQuery = !query || 
+                    item.title.toLowerCase().includes(query) ||
+                    item.location.toLowerCase().includes(query) ||
+                    item.history.toLowerCase().includes(query) ||
+                    item.dateAuthor.toLowerCase().includes(query);
+                return matchEra && matchTheme && matchQuery;
+            });
+
+            renderMonumentsGrid(filtered);
+        }
+
+        // Отрисовка сетки карточек
+        function renderMonumentsGrid(list) {
+            const grid = document.getElementById('monumentsGrid');
+            const empty = document.getElementById('emptyState');
+            document.getElementById('catalogCount').textContent = list.length;
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.innerHTML = list.map(item => `
+                <article onclick="openDetailModal(${item.id})" class="group bg-white rounded-2xl border border-stone-200/90 shadow-sm hover:shadow-md hover:border-terracotta/50 transition-all duration-200 flex flex-col overflow-hidden cursor-pointer">
+                    <!-- Иллюстрация и верхние бейджи -->
+                    <div class="relative h-48 bg-gradient-to-br from-parchment to-parchmentDark border-b border-stone-100 flex items-center justify-center ${getPhoto(item) ? '' : 'p-4'} overflow-hidden">
+                        ${getPhoto(item)
+                            ? `<img src="${getPhoto(item)}" alt="${item.title.replace(/"/g, '&quot;')}" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                            : `<div class="transform group-hover:scale-105 transition-transform duration-300">${ILLUSTRATIONS[item.theme] || ILLUSTRATIONS['Архитектура и храмы']}</div>`}
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 text-graphite text-[11px] font-semibold shadow-xs border border-stone-200/70">
+                            📍 ${item.location}
+                        </span>
+                        <span class="absolute bottom-2.5 right-3 px-2 py-0.5 rounded-md bg-terracotta/10 text-terracotta text-[11px] font-medium">
+                            ${item.theme}
+                        </span>
+                    </div>
+
+                    <!-- Контент карточки -->
+                    <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-bronze">
+                                ${item.era}
+                            </div>
+                            <h3 class="text-lg font-bold text-graphite group-hover:text-terracotta transition leading-snug line-clamp-2">
+                                ${item.title}
+                            </h3>
+                            <p class="text-xs text-stone-600 leading-relaxed line-clamp-3">
+                                ${item.history}
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
+                            <span class="text-stone-400 truncate max-w-[65%]">${item.status.replace('Памятник ', '')}</span>
+                            <span class="font-semibold text-terracotta group-hover:translate-x-0.5 transition-transform">
+                                Паспорт →
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Открытие модального окна с 8 блоками информации
+        function openDetailModal(id) {
+            const item = monuments.find(m => m.id === id);
+            if (!item) return;
+
+            document.getElementById('modalEraBadge').textContent = item.era;
+            document.getElementById('modalThemeBadge').textContent = item.theme;
+            const modalIll = document.getElementById('modalIllustration');
+            const photo = getPhoto(item);
+            if (photo) {
+                modalIll.classList.remove('p-4');
+                modalIll.classList.add('overflow-hidden', 'p-0');
+                modalIll.innerHTML = `<a href="${photo}" target="_blank" rel="noopener" class="block w-full h-full"><img src="${photo}" alt="" class="w-full h-full object-cover"></a>`;
+            } else {
+                modalIll.classList.add('p-4');
+                modalIll.classList.remove('p-0');
+                modalIll.innerHTML = ILLUSTRATIONS[item.theme] || ILLUSTRATIONS['Архитектура и храмы'];
+            }
+            document.getElementById('modalTitle').textContent = item.title;
+            document.getElementById('modalLocation').textContent = item.addressDetail || item.location;
+            document.getElementById('modalClass').textContent = `${item.era} • ${item.theme}`;
+            document.getElementById('modalDateAuthor').textContent = item.dateAuthor;
+            document.getElementById('modalStatus').textContent = item.status;
+            document.getElementById('modalHistory').textContent = item.history;
+            document.getElementById('modalCondition').textContent = item.condition;
+
+            document.getElementById('modalShowOnMapBtn').onclick = function() {
+                closeDetailModal();
+                switchTab('map');
+                filterByLocation(item.location);
+            };
+
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        // Логика интерактивной карты маршрутов
+        function selectRoute(routeKey) {
+            currentRoute = routeKey;
+            const data = ROUTES_DATA[routeKey];
+
+            // Обновление кнопок маршрутов
+            document.querySelectorAll('.route-btn').forEach(btn => {
+                btn.classList.remove('bg-graphite', 'bg-terracotta', 'text-white');
+                btn.classList.add('bg-parchmentDark', 'text-stone-700');
+            });
+            const activeBtn = document.getElementById('route-btn-' + routeKey);
+            activeBtn.classList.remove('bg-parchmentDark', 'text-stone-700');
+            activeBtn.classList.add(routeKey === 'all' ? 'bg-graphite' : 'bg-terracotta', 'text-white');
+
+            // Обновление описания маршрута
+            document.getElementById('routeBadge').textContent = data.badge;
+            document.getElementById('routeStats').textContent = data.stats;
+            document.getElementById('routeTitle').textContent = data.title;
+            document.getElementById('routeDesc').textContent = data.desc;
+
+            // Отрисовка линии маршрута на SVG-карте
+            const pathEl = document.getElementById('activeRoutePath');
+            if (data.path) {
+                pathEl.setAttribute('d', data.path);
+                pathEl.classList.remove('hidden');
+            } else {
+                pathEl.classList.add('hidden');
+            }
+
+            // Фильтрация списка остановок
+            const stops = monuments.filter(m => data.locations.includes(m.location));
+            renderRouteStops(stops);
+        }
+
+        // Клик по конкретному населённому пункту на SVG-карте
+        function filterByLocation(locationName) {
+            document.getElementById('routeBadge').textContent = "Выбранный населённый пункт";
+            document.getElementById('routeTitle').textContent = locationName;
+            const stops = monuments.filter(m => m.location === locationName);
+            document.getElementById('routeStats').textContent = `Найдено объектов: ${stops.length}`;
+            document.getElementById('routeDesc').textContent = `Перечень памятников истории и культуры, расположенных в населённом пункте «${locationName}». Нажмите на объект для открытия полной карточки.`;
+            document.getElementById('activeRoutePath').classList.add('hidden');
+            renderRouteStops(stops);
+        }
+
+        function renderRouteStops(stops) {
+            const container = document.getElementById('routeStopsList');
+            container.innerHTML = stops.map((stop, index) => `
+                <div onclick="openDetailModal(${stop.id})" class="p-3 rounded-xl bg-parchment hover:bg-parchmentDark border border-stone-200/80 cursor-pointer transition flex items-start gap-3">
+                    <div class="w-6 h-6 rounded-full bg-terracotta text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${index + 1}
+                    </div>
+                    <div class="min-w-0 flex-grow">
+                        <div class="text-xs font-semibold text-bronze">${stop.location} • ${stop.theme}</div>
+                        <div class="text-sm font-bold text-graphite truncate">${stop.title}</div>
+                    </div>
+                    <span class="text-terracotta text-xs font-semibold self-center">Открыть</span>
+                </div>
+            `).join('');
+        }
+
+        // Модальное окно добавления новой карточки
+        function openAddModal() {
+            document.getElementById('addModal').classList.remove('hidden');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.add('hidden');
+        }
+
+        function handleAddMonument(event) {
+            event.preventDefault();
+            const newCard = {
+                id: Date.now(),
+                title: document.getElementById('newTitle').value.trim(),
+                location: document.getElementById('newLocation').value,
+                addressDetail: document.getElementById('newLocation').value,
+                era: document.getElementById('newEra').value,
+                theme: document.getElementById('newTheme').value,
+                dateAuthor: document.getElementById('newDate').value.trim(),
+                status: document.getElementById('newStatus').value.trim(),
+                history: document.getElementById('newHistory').value.trim(),
+                condition: document.getElementById('newCondition').value.trim()
+            };
+
+            monuments.unshift(newCard);
+            localStorage.setItem('rybnitsa_catalog_v1', JSON.stringify(monuments));
+            
+            document.getElementById('addMonumentForm').reset();
+            closeAddModal();
+            switchTab('catalog');
+            applyFilters();
+            showToast('Новая карточка памятника добавлена в каталог');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+
+        // Закрытие модальных окон по клавише Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDetailModal();
+                closeAddModal();
+            }
+        });
+    </script>
+</body>
+</html>
