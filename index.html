@@ -68,6 +68,10 @@
         @keyframes dashMove {
             to { stroke-dashoffset: -24; }
         }
+        .map-node { transition: opacity .25s ease; outline: none; }
+        .map-node.is-dim { opacity: .3; }
+        .map-node:hover circle:first-child, .map-node:focus-visible circle:first-child { fill-opacity: .4; }
+        .map-node.is-selected circle:first-child { fill-opacity: .45; stroke: #8B2635; stroke-width: 2; }
         .route-line-animated {
             stroke-dasharray: 8 4;
             animation: dashMove 1.2s linear infinite;
@@ -281,7 +285,7 @@
                             <text x="68" y="145" fill="#467A91" font-size="11" font-weight="600" transform="rotate(78 68,145)">река Днестр</text>
 
                             <!-- Автодороги (фоновые) -->
-                            <path d="M 140,95 L 160,260 L 210,395 M 160,260 L 340,295 L 445,155 M 160,260 L 310,165" 
+                            <path d="M 140,95 L 148,175 L 165,265 L 178,375 M 165,265 Q 175,225 245,220 L 365,185 L 445,135 M 165,265 Q 250,345 335,305" 
                                   fill="none" stroke="#D8CEBE" stroke-width="3" stroke-linecap="round"/>
 
                             <!-- Активная линия маршрута (динамически обновляется) -->
@@ -289,7 +293,7 @@
 
                             <!-- Населённые пункты (узлы карты) -->
                             <!-- 1. с. Строенцы -->
-                            <g class="map-node cursor-pointer" data-loc="с. Строенцы" onclick="filterByLocation('с. Строенцы')">
+                            <g class="map-node cursor-pointer" data-loc="с. Строенцы" role="button" tabindex="0" aria-label="с. Строенцы" onclick="filterByLocation('с. Строенцы')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Строенцы')}">
                                 <circle cx="140" cy="95" r="14" fill="#8B2635" fill-opacity="0.15"/>
                                 <circle cx="140" cy="95" r="7" fill="#8B2635" stroke="#FFF" stroke-width="2"/>
                                 <text x="155" y="99" font-size="13" font-weight="700" fill="#1E242B">с. Строенцы</text>
@@ -297,7 +301,7 @@
                             </g>
 
                             <!-- 2. с. Выхватинцы -->
-                            <g class="map-node cursor-pointer" data-loc="с. Выхватинцы" onclick="filterByLocation('с. Выхватинцы')">
+                            <g class="map-node cursor-pointer" data-loc="с. Выхватинцы" role="button" tabindex="0" aria-label="с. Выхватинцы" onclick="filterByLocation('с. Выхватинцы')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Выхватинцы')}">
                                 <circle cx="148" cy="175" r="14" fill="#8B2635" fill-opacity="0.15"/>
                                 <circle cx="148" cy="175" r="7" fill="#8B2635" stroke="#FFF" stroke-width="2"/>
                                 <text x="163" y="179" font-size="13" font-weight="700" fill="#1E242B">с. Выхватинцы</text>
@@ -305,7 +309,7 @@
                             </g>
 
                             <!-- 3. г. Рыбница (Центр) -->
-                            <g class="map-node cursor-pointer" data-loc="г. Рыбница" onclick="filterByLocation('г. Рыбница')">
+                            <g class="map-node cursor-pointer" data-loc="г. Рыбница" role="button" tabindex="0" aria-label="г. Рыбница" onclick="filterByLocation('г. Рыбница')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('г. Рыбница')}">
                                 <circle cx="165" cy="265" r="20" fill="#8B2635" fill-opacity="0.2"/>
                                 <circle cx="165" cy="265" r="10" fill="#8B2635" stroke="#FFF" stroke-width="2.5"/>
                                 <text x="184" y="264" font-size="15" font-weight="800" fill="#8B2635">г. РЫБНИЦА</text>
@@ -313,15 +317,15 @@
                             </g>
 
                             <!-- 4. с. Гидирим -->
-                            <g class="map-node cursor-pointer" data-loc="с. Гидирим" onclick="filterByLocation('с. Гидирим')">
+                            <g class="map-node cursor-pointer" data-loc="с. Гидирим" role="button" tabindex="0" aria-label="с. Гидирим" onclick="filterByLocation('с. Гидирим')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Гидирим')}">
                                 <circle cx="245" cy="220" r="12" fill="#B58938" fill-opacity="0.2"/>
                                 <circle cx="245" cy="220" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
                                 <text x="258" y="224" font-size="12" font-weight="700" fill="#1E242B">с. Гидирим</text>
-                                <text x="258" y="237" font-size="10" fill="#6E655A">Мемориал с 10-м аркой</text>
+                                <text x="258" y="237" font-size="10" fill="#6E655A">Мемориал с 10-метровой аркой</text>
                             </g>
 
                             <!-- 5. с. Попенки -->
-                            <g class="map-node cursor-pointer" data-loc="с. Попенки" onclick="filterByLocation('с. Попенки')">
+                            <g class="map-node cursor-pointer" data-loc="с. Попенки" role="button" tabindex="0" aria-label="с. Попенки" onclick="filterByLocation('с. Попенки')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Попенки')}">
                                 <circle cx="178" cy="375" r="12" fill="#B58938" fill-opacity="0.2"/>
                                 <circle cx="178" cy="375" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
                                 <text x="192" y="379" font-size="12" font-weight="700" fill="#1E242B">с. Попенки</text>
@@ -329,7 +333,7 @@
                             </g>
 
                             <!-- 6. с. Воронково -->
-                            <g class="map-node cursor-pointer" data-loc="с. Воронково" onclick="filterByLocation('с. Воронково')">
+                            <g class="map-node cursor-pointer" data-loc="с. Воронково" role="button" tabindex="0" aria-label="с. Воронково" onclick="filterByLocation('с. Воронково')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Воронково')}">
                                 <circle cx="335" cy="305" r="13" fill="#B58938" fill-opacity="0.2"/>
                                 <circle cx="335" cy="305" r="6.5" fill="#B58938" stroke="#FFF" stroke-width="2"/>
                                 <text x="349" y="309" font-size="12" font-weight="700" fill="#1E242B">с. Воронково</text>
@@ -337,7 +341,7 @@
                             </g>
 
                             <!-- 7. с. Ленино -->
-                            <g class="map-node cursor-pointer" data-loc="с. Ленино" onclick="filterByLocation('с. Ленино')">
+                            <g class="map-node cursor-pointer" data-loc="с. Ленино" role="button" tabindex="0" aria-label="с. Ленино" onclick="filterByLocation('с. Ленино')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Ленино')}">
                                 <circle cx="365" cy="185" r="12" fill="#B58938" fill-opacity="0.2"/>
                                 <circle cx="365" cy="185" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
                                 <text x="378" y="189" font-size="12" font-weight="700" fill="#1E242B">с. Ленино</text>
@@ -345,7 +349,7 @@
                             </g>
 
                             <!-- 8. с. Мокра -->
-                            <g class="map-node cursor-pointer" data-loc="с. Мокра" onclick="filterByLocation('с. Мокра')">
+                            <g class="map-node cursor-pointer" data-loc="с. Мокра" role="button" tabindex="0" aria-label="с. Мокра" onclick="filterByLocation('с. Мокра')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Мокра')}">
                                 <circle cx="445" cy="135" r="12" fill="#B58938" fill-opacity="0.2"/>
                                 <circle cx="445" cy="135" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
                                 <text x="458" y="139" font-size="12" font-weight="700" fill="#1E242B">с. Мокра</text>
@@ -366,7 +370,7 @@
                     <!-- Описание маршрута и список остановок -->
                     <div class="lg:col-span-5 space-y-4">
                         <div id="routeInfoBox" class="bg-parchment p-4 rounded-2xl border border-stone-200 space-y-2">
-                            <div class="flex items-center justify-between">
+                            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                                 <span id="routeBadge" class="px-2.5 py-0.5 rounded-md bg-terracotta/10 text-terracotta text-xs font-semibold">Обзорная карта</span>
                                 <span id="routeStats" class="text-xs font-medium text-stone-500">8 населённых пунктов</span>
                             </div>
@@ -867,10 +871,11 @@
         const ROUTES_DATA = {
             all: {
                 badge: "Обзорная карта района",
-                stats: "8 населённых пунктов • 17 объектов",
+                stats: "8 населённых пунктов",
                 title: "Все объекты культурного наследия Рыбницы и района",
                 desc: "Нажмите на любой населённый пункт на карте слева или выберите один из трёх тематических экскурсионных маршрутов, чтобы увидеть пошаговый план осмотра памятников.",
                 path: "",
+                stops: null, // все памятники
                 locations: ["г. Рыбница", "с. Строенцы", "с. Выхватинцы", "с. Воронково", "с. Попенки", "с. Гидирим", "с. Ленино", "с. Мокра"]
             },
             center: {
@@ -878,7 +883,9 @@
                 stats: "Длительность: ~1,5 часа • 4,2 км",
                 title: "«Исторический центр Рыбницы»",
                 desc: "Знакомство с архитектурными доминантами, поликультурным наследием и воинскими мемориалами города Рыбницы от XIX века до современности.",
-                path: "M 165,265 L 152,250 L 178,252 L 165,278 Z",
+                path: "", // пеший маршрут внутри города — подсвечивается сам узел
+                focus: "г. Рыбница",
+                stops: [17, 8, 10, 15, 16, 13], // Собор → Костёл → Мемориал Славы → Сквер Цветкова → Гетто → ХТЗ
                 locations: ["г. Рыбница"]
             },
             victory: {
@@ -886,7 +893,8 @@
                 stats: "Длительность: ~2,5 часа • 28 км",
                 title: "«Память Великой Победы»",
                 desc: "Маршрут охватывает ключевые мемориальные комплексы города Рыбницы и крупнейший сельский мемориал района в селе Гидирим.",
-                path: "M 165,265 L 245,220",
+                path: "M 165,265 Q 175,225 245,220",
+                stops: [10, 15, 16, 11], // Мемориал Славы → Сквер Цветкова → Гетто → Гидирим
                 locations: ["г. Рыбница", "с. Гидирим"]
             },
             north: {
@@ -895,6 +903,7 @@
                 title: "«Жемчужины северного Приднестровья: Строенцы — Выхватинцы»",
                 desc: "Путешествие вдоль живописного берега Днестра: от палеолитических гротов и родины композитора А. Г. Рубинштейна до романтического наследия князей Витгенштейнов в Строенцах.",
                 path: "M 165,265 L 148,175 L 140,95",
+                stops: [1, 2, 9, 3, 4, 5], // Вермитка → Городища → Рубинштейн → Башня ветров → Мельница → Церковь
                 locations: ["г. Рыбница", "с. Выхватинцы", "с. Строенцы"]
             }
         };
@@ -1073,6 +1082,7 @@
                 closeDetailModal();
                 switchTab('map');
                 filterByLocation(item.location);
+                document.getElementById('view-map').scrollIntoView({ behavior: 'smooth', block: 'start' });
             };
 
             document.getElementById('detailModal').classList.remove('hidden');
@@ -1088,12 +1098,10 @@
             const data = ROUTES_DATA[routeKey];
 
             // Обновление кнопок маршрутов
-            document.querySelectorAll('.route-btn').forEach(btn => {
-                btn.classList.remove('bg-graphite', 'bg-terracotta', 'text-white');
-                btn.classList.add('bg-parchmentDark', 'text-stone-700');
-            });
+            clearRouteButtons();
             const activeBtn = document.getElementById('route-btn-' + routeKey);
-            activeBtn.classList.remove('bg-parchmentDark', 'text-stone-700');
+            activeBtn.classList.remove('bg-parchmentDark', 'text-stone-700', 'hover:bg-stone-200');
+            activeBtn.setAttribute('aria-pressed', 'true');
             activeBtn.classList.add(routeKey === 'all' ? 'bg-graphite' : 'bg-terracotta', 'text-white');
 
             // Обновление описания маршрута
@@ -1111,13 +1119,40 @@
                 pathEl.classList.add('hidden');
             }
 
-            // Фильтрация списка остановок
-            const stops = monuments.filter(m => data.locations.includes(m.location));
+            // Список остановок: строго по заданному порядку маршрута
+            let stops;
+            if (data.stops) {
+                stops = data.stops.map(id => monuments.find(m => m.id === id)).filter(Boolean);
+            } else {
+                stops = [...monuments];
+                document.getElementById('routeStats').textContent = `${data.stats} • ${stops.length} объектов`;
+            }
+            highlightMapNodes(routeKey === 'all' ? null : data.locations, data.focus || null);
             renderRouteStops(stops);
+        }
+
+        // Подсветка узлов карты: locations — активные пункты (null = все), selected — выбранный пункт
+        function highlightMapNodes(locations, selected) {
+            document.querySelectorAll('#districtMapSvg .map-node').forEach(node => {
+                const loc = node.dataset.loc;
+                node.classList.toggle('is-dim', !!locations && !locations.includes(loc));
+                node.classList.toggle('is-selected', loc === selected);
+            });
+        }
+
+        function clearRouteButtons() {
+            document.querySelectorAll('.route-btn').forEach(btn => {
+                btn.classList.remove('bg-graphite', 'bg-terracotta', 'text-white');
+                btn.classList.add('bg-parchmentDark', 'text-stone-700', 'hover:bg-stone-200');
+                btn.setAttribute('aria-pressed', 'false');
+            });
         }
 
         // Клик по конкретному населённому пункту на SVG-карте
         function filterByLocation(locationName) {
+            currentRoute = null;
+            clearRouteButtons();
+            highlightMapNodes(null, locationName);
             document.getElementById('routeBadge').textContent = "Выбранный населённый пункт";
             document.getElementById('routeTitle').textContent = locationName;
             const stops = monuments.filter(m => m.location === locationName);
@@ -1129,6 +1164,11 @@
 
         function renderRouteStops(stops) {
             const container = document.getElementById('routeStopsList');
+            container.scrollTop = 0;
+            if (stops.length === 0) {
+                container.innerHTML = '<div class="p-4 rounded-xl bg-parchment border border-dashed border-stone-300 text-sm text-stone-500">В этом пункте пока нет объектов в каталоге.</div>';
+                return;
+            }
             container.innerHTML = stops.map((stop, index) => `
                 <div onclick="openDetailModal(${stop.id})" class="p-3 rounded-xl bg-parchment hover:bg-parchmentDark border border-stone-200/80 cursor-pointer transition flex items-start gap-3">
                     <div class="w-6 h-6 rounded-full bg-terracotta text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
@@ -1136,7 +1176,7 @@
                     </div>
                     <div class="min-w-0 flex-grow">
                         <div class="text-xs font-semibold text-bronze">${stop.location} • ${stop.theme}</div>
-                        <div class="text-sm font-bold text-graphite truncate">${stop.title}</div>
+                        <div class="text-sm font-bold text-graphite leading-snug">${stop.title}</div>
                     </div>
                     <span class="text-terracotta text-xs font-semibold self-center">Открыть</span>
                 </div>
