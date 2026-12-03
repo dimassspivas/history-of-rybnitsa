@@ -474,96 +474,82 @@
                         <button id="mapZoomOutBtn" onclick="showWholeDistrict()" class="hidden absolute z-10 top-12 right-6 px-3 py-1.5 rounded-lg bg-white/95 border border-stone-300 shadow-sm text-xs font-semibold text-graphite hover:text-terracotta transition">
                             ⤢ Весь район
                         </button>
-                        <svg id="districtMapSvg" viewBox="0 0 600 500" class="w-full h-auto rounded-xl bg-[#FAF7F0] border border-stone-200 shadow-inner">
-                            <!-- Сетка координат -->
+                        <svg id="districtMapSvg" viewBox="0 0 620 640" class="w-full h-auto rounded-xl bg-[#FAF7F0] border border-stone-200 shadow-inner">
+                            <!-- Карта построена по реальным координатам (OpenStreetMap): 1 км ≈ 9,5 ед., север вверху -->
                             <defs>
                                 <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
                                     <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#EAE4D7" stroke-width="1"/>
                                 </pattern>
                             </defs>
-                            <rect width="600" height="500" fill="url(#grid)" />
+                            <rect width="620" height="640" fill="url(#grid)" />
 
-                            <!-- Контур Рыбницкого района -->
-                            <path d="M 130,45 L 330,35 L 510,95 L 545,230 L 490,375 L 360,455 L 180,445 L 135,345 L 105,220 Z" 
-                                  fill="#F2ECE0" stroke="#C9BFA9" stroke-width="2.5" />
+                            <!-- Граница Рыбницкого района -->
+                            <path d="M175.0,153.8 L233.0,166.4 L248.8,177.8 L257.9,192.6 L255.4,206.5 L236.1,245.1 L226.9,303.6 L216.9,327.8 L238.7,404.7 L229.0,439.6 L260.6,487.5 L253.6,528.8 L255.9,537.8 L278.1,559.1 L316.3,585.4 L325.4,600.2 L338.8,599.2 L336.7,585.1 L371.5,555.3 L375.9,546.9 L372.6,541.8 L348.8,554.7 L324.2,504.2 L359.5,486.4 L362.6,490.3 L372.3,485.6 L375.1,475.5 L373.2,471.1 L385.7,458.1 L383.7,453.4 L395.7,443.0 L390.0,425.8 L396.8,427.5 L407.3,411.0 L389.9,411.3 L390.2,394.8 L397.1,394.7 L397.2,369.1 L405.3,367.5 L386.3,330.2 L394.0,309.5 L417.7,296.1 L437.5,242.5 L416.7,233.2 L406.4,247.5 L396.9,246.4 L382.1,223.8 L388.4,205.8 L402.6,185.1 L413.8,173.6 L430.8,165.3 L441.2,151.8 L394.5,153.9 L399.9,148.5 L394.7,143.2 L392.6,154.1 L383.6,155.6 L372.8,71.0 L369.3,71.3 L365.7,40.0 L329.8,40.1 L329.2,45.7 L334.2,52.1 L307.1,51.3 L300.8,57.4 L309.7,61.6 L310.8,75.6 L305.8,66.9 L297.5,63.6 L302.7,89.8 L293.5,92.7 L278.2,93.9 L267.3,88.5 L264.3,94.0 L213.8,55.4 L203.0,64.7 L213.1,76.0 L212.2,92.8 L194.4,94.7 L194.2,106.7 L184.3,111.9 L193.5,121.2 L184.1,120.4 L190.6,137.1 L177.5,144.8 L175.0,153.8 Z" fill="#F2ECE0" stroke="#C9BFA9" stroke-width="2" stroke-linejoin="round"/>
 
-                            <!-- Река Днестр (западная граница) -->
-                            <path d="M 95,15 C 125,85 85,130 115,190 C 145,250 110,300 135,360 C 160,420 140,460 165,495" 
-                                  fill="none" stroke="#8FB8CA" stroke-width="14" stroke-linecap="round" opacity="0.65"/>
-                            <path d="M 95,15 C 125,85 85,130 115,190 C 145,250 110,300 135,360 C 160,420 140,460 165,495" 
-                                  fill="none" stroke="#5A92AB" stroke-width="2" stroke-dasharray="6 4"/>
-                            <text x="68" y="145" fill="#467A91" font-size="11" font-weight="600" transform="rotate(78 68,145)">река Днестр</text>
+                            <!-- Река Днестр (западная граница района) -->
+                            <path d="M216,-5 C215.6,5.1 216.0,43.8 213.8,55.4 C211.6,67.0 203.1,61.3 203.0,64.7 C202.9,68.1 211.6,71.3 213.1,76.0 C214.6,80.7 215.3,89.7 212.2,92.8 C209.1,95.9 197.4,92.4 194.4,94.7 C191.4,97.0 195.9,103.8 194.2,106.7 C192.5,109.6 184.4,109.5 184.3,111.9 C184.2,114.3 193.5,119.8 193.5,121.2 C193.5,122.6 184.6,117.8 184.1,120.4 C183.6,123.1 191.7,133.0 190.6,137.1 C189.5,141.2 180.1,142.0 177.5,144.8 C174.9,147.6 165.8,150.2 175.0,153.8 C184.2,157.4 220.7,162.4 233.0,166.4 C245.3,170.4 244.7,173.4 248.8,177.8 C253.0,182.2 256.8,187.8 257.9,192.6 C259.0,197.4 259.0,197.8 255.4,206.5 C251.8,215.2 240.8,228.9 236.1,245.1 C231.3,261.3 230.1,289.8 226.9,303.6 C223.7,317.4 214.9,311.0 216.9,327.8 C218.9,344.6 236.7,386.1 238.7,404.7 C240.7,423.3 225.3,425.8 229.0,439.6 C232.7,453.4 256.5,472.6 260.6,487.5 C264.7,502.4 254.4,520.4 253.6,528.8 C252.8,537.2 251.8,532.8 255.9,537.8 C260.0,542.8 268.0,551.2 278.1,559.1 C288.2,567.0 308.4,578.5 316.3,585.4 C324.2,592.2 321.4,590.3 325.4,600.2 C329.3,610.1 337.6,637.5 340,645" fill="none" stroke="#8FB8CA" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+                            <path d="M216,-5 C215.6,5.1 216.0,43.8 213.8,55.4 C211.6,67.0 203.1,61.3 203.0,64.7 C202.9,68.1 211.6,71.3 213.1,76.0 C214.6,80.7 215.3,89.7 212.2,92.8 C209.1,95.9 197.4,92.4 194.4,94.7 C191.4,97.0 195.9,103.8 194.2,106.7 C192.5,109.6 184.4,109.5 184.3,111.9 C184.2,114.3 193.5,119.8 193.5,121.2 C193.5,122.6 184.6,117.8 184.1,120.4 C183.6,123.1 191.7,133.0 190.6,137.1 C189.5,141.2 180.1,142.0 177.5,144.8 C174.9,147.6 165.8,150.2 175.0,153.8 C184.2,157.4 220.7,162.4 233.0,166.4 C245.3,170.4 244.7,173.4 248.8,177.8 C253.0,182.2 256.8,187.8 257.9,192.6 C259.0,197.4 259.0,197.8 255.4,206.5 C251.8,215.2 240.8,228.9 236.1,245.1 C231.3,261.3 230.1,289.8 226.9,303.6 C223.7,317.4 214.9,311.0 216.9,327.8 C218.9,344.6 236.7,386.1 238.7,404.7 C240.7,423.3 225.3,425.8 229.0,439.6 C232.7,453.4 256.5,472.6 260.6,487.5 C264.7,502.4 254.4,520.4 253.6,528.8 C252.8,537.2 251.8,532.8 255.9,537.8 C260.0,542.8 268.0,551.2 278.1,559.1 C288.2,567.0 308.4,578.5 316.3,585.4 C324.2,592.2 321.4,590.3 325.4,600.2 C329.3,610.1 337.6,637.5 340,645" fill="none" stroke="#5A92AB" stroke-width="1.6" stroke-dasharray="6 4"/>
+                            <text x="0" y="0" fill="#467A91" font-size="12" font-weight="600" transform="translate(150,236) rotate(78)">река Днестр</text>
 
-                            <!-- Автодороги (фоновые) -->
-                            <path d="M 140,95 L 148,175 L 165,265 L 178,375 M 165,265 Q 175,225 245,220 L 365,185 L 445,135 M 165,265 Q 250,345 335,305" 
-                                  fill="none" stroke="#D8CEBE" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Автодороги между населёнными пунктами -->
+                            <path d="M197.3,151.9 Q241.1,208.8 246.3,280.5 M246.3,280.5 Q229.3,303.6 222.5,331.5 M222.5,331.5 Q237.0,356.1 238.8,384.7 M238.8,384.7 Q234.4,418.9 243.6,452.2 M246.3,280.5 Q272.8,330.4 326.4,348.3 M326.4,348.3 Q346.5,372.5 375.4,385.0 M326.4,348.3 Q344.9,384.2 348.1,424.5" fill="none" stroke="#D8CEBE" stroke-width="3" stroke-linecap="round"/>
 
                             <!-- Активная линия маршрута (динамически обновляется) -->
                             <path id="activeRoutePath" d="" fill="none" stroke="#8B2635" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="route-line-animated hidden"/>
 
-                            <!-- Населённые пункты (узлы карты) -->
-                            <!-- 1. с. Строенцы -->
+                            <!-- Населённые пункты -->
                             <g class="map-node cursor-pointer" data-loc="с. Строенцы" role="button" tabindex="0" aria-label="с. Строенцы" onclick="filterByLocation('с. Строенцы')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Строенцы')}">
-                                <circle cx="140" cy="95" r="14" fill="#8B2635" fill-opacity="0.15"/>
-                                <circle cx="140" cy="95" r="7" fill="#8B2635" stroke="#FFF" stroke-width="2"/>
-                                <text x="155" y="99" font-size="13" font-weight="700" fill="#1E242B">с. Строенцы</text>
-                                <text x="155" y="113" font-size="10" fill="#6E655A">Башня ветров, мельница, городище</text>
+                                <circle cx="197.3" cy="151.9" r="14" fill="#8B2635" fill-opacity="0.15"/>
+                                <circle cx="197.3" cy="151.9" r="7" fill="#8B2635" stroke="#FFF" stroke-width="2"/>
+                                <text x="213.3" y="155.9" text-anchor="start" font-size="13" font-weight="700" fill="#1E242B" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">с. Строенцы</text>
+                                <text x="213.3" y="169.9" text-anchor="start" font-size="10" fill="#6E655A" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">Башня ветров, мельница, городище</text>
+                            </g><g class="map-node cursor-pointer" data-loc="г. Рыбница" role="button" tabindex="0" aria-label="г. Рыбница" onclick="filterByLocation('г. Рыбница')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('г. Рыбница')}">
+                                <circle cx="246.3" cy="280.5" r="20" fill="#8B2635" fill-opacity="0.2"/>
+                                <circle cx="246.3" cy="280.5" r="10" fill="#8B2635" stroke="#FFF" stroke-width="2.5"/>
+                                <text x="268.3" y="284.5" text-anchor="start" font-size="15" font-weight="800" fill="#8B2635" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">г. РЫБНИЦА</text>
+                                <text x="268.3" y="298.5" text-anchor="start" font-size="10" fill="#6E655A" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">Мемориал Славы, собор, костёл, ХТЗ</text>
+                            </g><g class="map-node cursor-pointer" data-loc="с. Гидирим" role="button" tabindex="0" aria-label="с. Гидирим" onclick="filterByLocation('с. Гидирим')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Гидирим')}">
+                                <circle cx="222.5" cy="331.5" r="12" fill="#B58938" fill-opacity="0.2"/>
+                                <circle cx="222.5" cy="331.5" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
+                                <text x="208.5" y="335.5" text-anchor="end" font-size="12" font-weight="700" fill="#1E242B" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">с. Гидирим</text>
+                                <text x="208.5" y="349.5" text-anchor="end" font-size="10" fill="#6E655A" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">Мемориал с 10-метровой аркой</text>
+                            </g><g class="map-node cursor-pointer" data-loc="с. Выхватинцы" role="button" tabindex="0" aria-label="с. Выхватинцы" onclick="filterByLocation('с. Выхватинцы')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Выхватинцы')}">
+                                <circle cx="238.8" cy="384.7" r="14" fill="#8B2635" fill-opacity="0.15"/>
+                                <circle cx="238.8" cy="384.7" r="7" fill="#8B2635" stroke="#FFF" stroke-width="2"/>
+                                <text x="222.8" y="388.7" text-anchor="end" font-size="13" font-weight="700" fill="#1E242B" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">с. Выхватинцы</text>
+                                <text x="222.8" y="402.7" text-anchor="end" font-size="10" fill="#6E655A" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">Стоянки Вермитка, бюст Рубинштейна</text>
+                            </g><g class="map-node cursor-pointer" data-loc="с. Попенки" role="button" tabindex="0" aria-label="с. Попенки" onclick="filterByLocation('с. Попенки')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Попенки')}">
+                                <circle cx="243.6" cy="452.2" r="12" fill="#B58938" fill-opacity="0.2"/>
+                                <circle cx="243.6" cy="452.2" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
+                                <text x="229.6" y="456.2" text-anchor="end" font-size="12" font-weight="700" fill="#1E242B" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">с. Попенки</text>
+                                <text x="229.6" y="470.2" text-anchor="end" font-size="10" fill="#6E655A" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">Церковь Иоанна Богослова (1834)</text>
+                            </g><g class="map-node cursor-pointer" data-loc="с. Воронково" role="button" tabindex="0" aria-label="с. Воронково" onclick="filterByLocation('с. Воронково')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Воронково')}">
+                                <circle cx="326.4" cy="348.3" r="12" fill="#B58938" fill-opacity="0.2"/>
+                                <circle cx="326.4" cy="348.3" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
+                                <text x="340.4" y="352.3" text-anchor="start" font-size="12" font-weight="700" fill="#1E242B" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">с. Воронково</text>
+                                <text x="340.4" y="366.3" text-anchor="start" font-size="10" fill="#6E655A" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">Успенская церковь (1800)</text>
+                            </g><g class="map-node cursor-pointer" data-loc="с. Ленино" role="button" tabindex="0" aria-label="с. Ленино" onclick="filterByLocation('с. Ленино')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Ленино')}">
+                                <circle cx="375.4" cy="385.0" r="12" fill="#B58938" fill-opacity="0.2"/>
+                                <circle cx="375.4" cy="385.0" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
+                                <text x="389.4" y="389.0" text-anchor="start" font-size="12" font-weight="700" fill="#1E242B" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">с. Ленино</text>
+                                <text x="389.4" y="403.0" text-anchor="start" font-size="10" fill="#6E655A" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">Памятник первым коммунарам</text>
+                            </g><g class="map-node cursor-pointer" data-loc="с. Мокра" role="button" tabindex="0" aria-label="с. Мокра" onclick="filterByLocation('с. Мокра')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Мокра')}">
+                                <circle cx="348.1" cy="424.5" r="12" fill="#B58938" fill-opacity="0.2"/>
+                                <circle cx="348.1" cy="424.5" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
+                                <text x="362.1" y="428.5" text-anchor="start" font-size="12" font-weight="700" fill="#1E242B" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">с. Мокра</text>
+                                <text x="362.1" y="442.5" text-anchor="start" font-size="10" fill="#6E655A" paint-order="stroke" stroke="#FAF7F0" stroke-width="3">Памятник Ф. А. Антосяку</text>
                             </g>
 
-                            <!-- 2. с. Выхватинцы -->
-                            <g class="map-node cursor-pointer" data-loc="с. Выхватинцы" role="button" tabindex="0" aria-label="с. Выхватинцы" onclick="filterByLocation('с. Выхватинцы')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Выхватинцы')}">
-                                <circle cx="148" cy="175" r="14" fill="#8B2635" fill-opacity="0.15"/>
-                                <circle cx="148" cy="175" r="7" fill="#8B2635" stroke="#FFF" stroke-width="2"/>
-                                <text x="163" y="179" font-size="13" font-weight="700" fill="#1E242B">с. Выхватинцы</text>
-                                <text x="163" y="193" font-size="10" fill="#6E655A">Стоянки Вермитка, бюст Рубинштейна</text>
+                            <!-- Роза ветров и масштаб -->
+                            <g transform="translate(570,62)" fill="#8A7A62">
+                                <path d="M0,-26 L6,0 L0,-5 L-6,0 Z" fill="#8B2635"/>
+                                <path d="M0,26 L6,0 L0,5 L-6,0 Z" opacity=".5"/>
+                                <text y="-31" text-anchor="middle" font-size="12" font-weight="700" fill="#6E655A">С</text>
                             </g>
-
-                            <!-- 3. г. Рыбница (Центр) -->
-                            <g class="map-node cursor-pointer" data-loc="г. Рыбница" role="button" tabindex="0" aria-label="г. Рыбница" onclick="filterByLocation('г. Рыбница')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('г. Рыбница')}">
-                                <circle cx="165" cy="265" r="20" fill="#8B2635" fill-opacity="0.2"/>
-                                <circle cx="165" cy="265" r="10" fill="#8B2635" stroke="#FFF" stroke-width="2.5"/>
-                                <text x="184" y="264" font-size="15" font-weight="800" fill="#8B2635">г. РЫБНИЦА</text>
-                                <text x="184" y="279" font-size="10" fill="#575047">Мемориал Славы, Собор, Костёл, ХТЗ</text>
-                            </g>
-
-                            <!-- 4. с. Гидирим -->
-                            <g class="map-node cursor-pointer" data-loc="с. Гидирим" role="button" tabindex="0" aria-label="с. Гидирим" onclick="filterByLocation('с. Гидирим')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Гидирим')}">
-                                <circle cx="245" cy="220" r="12" fill="#B58938" fill-opacity="0.2"/>
-                                <circle cx="245" cy="220" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
-                                <text x="258" y="224" font-size="12" font-weight="700" fill="#1E242B">с. Гидирим</text>
-                                <text x="258" y="237" font-size="10" fill="#6E655A">Мемориал с 10-метровой аркой</text>
-                            </g>
-
-                            <!-- 5. с. Попенки -->
-                            <g class="map-node cursor-pointer" data-loc="с. Попенки" role="button" tabindex="0" aria-label="с. Попенки" onclick="filterByLocation('с. Попенки')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Попенки')}">
-                                <circle cx="178" cy="375" r="12" fill="#B58938" fill-opacity="0.2"/>
-                                <circle cx="178" cy="375" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
-                                <text x="192" y="379" font-size="12" font-weight="700" fill="#1E242B">с. Попенки</text>
-                                <text x="192" y="392" font-size="10" fill="#6E655A">Церковь Иоанна Богослова (1834)</text>
-                            </g>
-
-                            <!-- 6. с. Воронково -->
-                            <g class="map-node cursor-pointer" data-loc="с. Воронково" role="button" tabindex="0" aria-label="с. Воронково" onclick="filterByLocation('с. Воронково')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Воронково')}">
-                                <circle cx="335" cy="305" r="13" fill="#B58938" fill-opacity="0.2"/>
-                                <circle cx="335" cy="305" r="6.5" fill="#B58938" stroke="#FFF" stroke-width="2"/>
-                                <text x="349" y="309" font-size="12" font-weight="700" fill="#1E242B">с. Воронково</text>
-                                <text x="349" y="322" font-size="10" fill="#6E655A">Успенская церковь (1800)</text>
-                            </g>
-
-                            <!-- 7. с. Ленино -->
-                            <g class="map-node cursor-pointer" data-loc="с. Ленино" role="button" tabindex="0" aria-label="с. Ленино" onclick="filterByLocation('с. Ленино')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Ленино')}">
-                                <circle cx="365" cy="185" r="12" fill="#B58938" fill-opacity="0.2"/>
-                                <circle cx="365" cy="185" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
-                                <text x="378" y="189" font-size="12" font-weight="700" fill="#1E242B">с. Ленино</text>
-                                <text x="378" y="202" font-size="10" fill="#6E655A">Памятник первым коммунарам</text>
-                            </g>
-
-                            <!-- 8. с. Мокра -->
-                            <g class="map-node cursor-pointer" data-loc="с. Мокра" role="button" tabindex="0" aria-label="с. Мокра" onclick="filterByLocation('с. Мокра')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterByLocation('с. Мокра')}">
-                                <circle cx="445" cy="135" r="12" fill="#B58938" fill-opacity="0.2"/>
-                                <circle cx="445" cy="135" r="6" fill="#B58938" stroke="#FFF" stroke-width="2"/>
-                                <text x="458" y="139" font-size="12" font-weight="700" fill="#1E242B">с. Мокра</text>
-                                <text x="458" y="152" font-size="10" fill="#6E655A">Памятник Ф. А. Антосяку</text>
+                            <g transform="translate(30,606)">
+                                <path d="M0,0 H95 M0,-5 V5 M47.5,-3 V3 M95,-5 V5" stroke="#6E655A" stroke-width="1.5" fill="none"/>
+                                <text x="0" y="-9" font-size="10" fill="#6E655A">0</text>
+                                <text x="95" y="-9" font-size="10" fill="#6E655A" text-anchor="middle">10 км</text>
                             </g>
 
                             <!-- Выноска с названием объекта (показывается при приближении) -->
@@ -573,12 +559,12 @@
                             </g>
 
                             <!-- Легенда карты -->
-                            <g id="mapLegend" transform="translate(340, 415)">
-                                <rect width="240" height="68" rx="8" fill="#FFFFFF" fill-opacity="0.9" stroke="#D8CEBE"/>
+                            <g id="mapLegend" transform="translate(410, 556)">
+                                <rect width="196" height="68" rx="8" fill="#FFFFFF" fill-opacity="0.9" stroke="#D8CEBE"/>
                                 <circle cx="18" cy="20" r="6" fill="#8B2635"/>
                                 <text x="32" y="24" font-size="11" fill="#1E242B">Ключевые узлы маршрутов</text>
                                 <circle cx="18" cy="44" r="5" fill="#B58938"/>
-                                <text x="32" y="48" font-size="11" fill="#1E242B">Сёла с памятниками реестра</text>
+                                <text x="32" y="48" font-size="11" fill="#1E242B">Сёла с памятниками</text>
                             </g>
                         </svg>
                     </div>
@@ -865,10 +851,10 @@
             11: 'images/11.jpg',
             12: 'images/12.jpg',
             13: 'images/13.jpg',
+            14: 'images/14.jpg',
             15: 'images/15.jpg',
             16: 'images/16.jpg',
             17: 'images/17.jpg',
-            // 14 — Памятник Ф. А. Антосяку: фото нет
         };
 
         function getPhoto(item) {
@@ -1109,7 +1095,7 @@
                 stats: "Длительность: ~2,5 часа • 28 км",
                 title: "«Память Великой Победы»",
                 desc: "Маршрут охватывает ключевые мемориальные комплексы города Рыбницы и крупнейший сельский мемориал района в селе Гидирим.",
-                path: "M 165,265 Q 175,225 245,220",
+                path: "M246.3,280.5 Q229.3,303.6 222.5,331.5",
                 stops: [10, 15, 16, 11], // Мемориал Славы → Сквер Цветкова → Гетто → Гидирим
                 locations: ["г. Рыбница", "с. Гидирим"]
             },
@@ -1118,9 +1104,9 @@
                 stats: "Длительность: ~4 часа • 36 км вдоль Днестра",
                 title: "«Жемчужины северного Приднестровья: Строенцы — Выхватинцы»",
                 desc: "Путешествие вдоль живописного берега Днестра: от палеолитических гротов и родины композитора А. Г. Рубинштейна до романтического наследия князей Витгенштейнов в Строенцах.",
-                path: "M 165,265 L 148,175 L 140,95",
+                path: "M238.8,384.7 Q237.0,356.1 222.5,331.5 Q229.3,303.6 246.3,280.5 Q241.1,208.8 197.3,151.9",
                 stops: [1, 2, 9, 3, 4, 5], // Вермитка → Городища → Рубинштейн → Башня ветров → Мельница → Церковь
-                locations: ["г. Рыбница", "с. Выхватинцы", "с. Строенцы"]
+                locations: ["с. Выхватинцы", "с. Гидирим", "г. Рыбница", "с. Строенцы"]
             }
         };
 
@@ -1421,16 +1407,16 @@
 
         // Координаты населённых пунктов на SVG-схеме (для приближения)
         const MAP_NODES = {
-            "с. Строенцы":  [140, 95],
-            "с. Выхватинцы": [148, 175],
-            "г. Рыбница":   [165, 265],
-            "с. Гидирим":   [245, 220],
-            "с. Попенки":   [178, 375],
-            "с. Воронково": [335, 305],
-            "с. Ленино":    [365, 185],
-            "с. Мокра":     [445, 135]
+            "с. Строенцы": [197.3, 151.9],
+            "г. Рыбница": [246.3, 280.5],
+            "с. Гидирим": [222.5, 331.5],
+            "с. Выхватинцы": [238.8, 384.7],
+            "с. Попенки": [243.6, 452.2],
+            "с. Воронково": [326.4, 348.3],
+            "с. Ленино": [375.4, 385.0],
+            "с. Мокра": [348.1, 424.5]
         };
-        const MAP_FULL = [0, 0, 600, 500];
+        const MAP_FULL = [0, 0, 620, 640];
         let mapViewBox = [...MAP_FULL];
         let mapAnim = null;
         let mapTargetBox = [...MAP_FULL];
@@ -1456,11 +1442,11 @@
         function zoomMapTo(locationName) {
             const pt = MAP_NODES[locationName];
             if (!pt) return showWholeDistrict(true);
-            const w = 300, h = 250; // 2x приближение, пропорции 600x500
-            // точка ближе к левому краю — подписи сёл расположены справа от неё
-            let x = pt[0] - w * 0.14, y = pt[1] - h * 0.5;
-            x = Math.max(0, Math.min(600 - w, x));
-            y = Math.max(0, Math.min(500 - h, y));
+            const w = 310, h = 320; // ~2x приближение, пропорции карты 620x640
+            // подписи бывают и слева, и справа от точки — центрируем
+            let x = pt[0] - w * 0.5, y = pt[1] - h * 0.5;
+            x = Math.max(0, Math.min(620 - w, x));
+            y = Math.max(0, Math.min(640 - h, y));
             document.getElementById('mapLegend').classList.add('hidden');
             document.getElementById('mapZoomOutBtn').classList.remove('hidden');
             mapTargetBox = [x, y, w, h];
